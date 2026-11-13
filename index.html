@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tradle India: Daily Economy Guessing Game</title>
+    <title>Statle: Indian GDP Guessing Game</title>
     <style>
         /* --- CSS STYLES --- */
 
@@ -188,18 +188,23 @@
         #loader { text-align: center; display: none; margin: 40px; font-size: 1.2rem; color: #2c3e50; }
 
         /* --- PRACTICE SETTINGS & MODE PILLS --- */
-        .settings-group { max-width: 380px; margin: 20px auto; text-align: left; background: #f8f9fa; padding: 18px 20px; border-radius: 8px; border: 1px solid #e1e4e8; }
+        .settings-group { max-width: 390px; margin: 20px auto; text-align: left; background: #f8f9fa; padding: 18px 20px; border-radius: 8px; border: 1px solid #e1e4e8; }
         .settings-group h4 { margin: 0 0 12px 0; color: #2c3e50; text-align: center; font-size: 1rem; }
 
         .mode-selector { display: flex; gap: 8px; margin-bottom: 18px; }
         .mode-pill {
-            flex: 1; text-align: center; padding: 10px 8px; border-radius: 6px;
+            flex: 1; text-align: center; padding: 10px 6px; border-radius: 6px;
             border: 2px solid #e1e4e8; background: #fff; color: #2c3e50;
             font-weight: bold; font-size: 0.9rem; cursor: pointer; user-select: none; transition: all 0.15s;
         }
         .mode-pill:hover { border-color: #bdc3c7; }
         .mode-pill.active { background: #2c3e50; color: #fff; border-color: #2c3e50; }
-        .mode-pill small { display: block; font-weight: normal; font-size: 0.72rem; opacity: 0.8; margin-top: 2px; }
+        .mode-pill small { display: block; font-weight: normal; font-size: 0.72rem; opacity: 0.85; margin-top: 2px; white-space: nowrap; }
+
+        #pool-note {
+            display: none; text-align: center; font-size: 0.8rem; color: #7f8c8d;
+            margin: -6px 0 14px 0; line-height: 1.35;
+        }
 
         .switch-row { display: flex; align-items: center; justify-content: center; gap: 12px; padding-top: 12px; border-top: 1px solid #e1e4e8; }
         .switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
@@ -233,13 +238,13 @@
 <!-- Global Loader -->
 <div id="global-loader">
     <div class="spinner"></div>
-    <div>Loading India Economic DNA...</div>
+    <div>Loading Statle Data...</div>
 </div>
 
 <div class="container" id="main-container">
     <header>
-        <h1 id="app-title">Tradle India</h1>
-        <div class="subtitle">Guess the State or City from its Economic DNA</div>
+        <h1 id="app-title">Statle</h1>
+        <div class="subtitle">Guess the Indian State or City from its GDP Breakdown</div>
     </header>
 
     <!-- Navigation -->
@@ -280,7 +285,7 @@
     <div id="tab-practice" class="screen active">
         <div style="text-align: center; padding: 20px 10px;">
             <h3>Practice Mode</h3>
-            <p style="margin-bottom: 20px; color: #7f8c8d;">Play unlimited games and compare Economic DNA similarity.</p>
+            <p style="margin-bottom: 20px; color: #7f8c8d;">Play unlimited games and compare GDP profile similarity.</p>
 
             <button onclick="startPracticeGame()" style="max-width: 260px; margin-bottom: 15px;">Start / Resume Game</button>
 
@@ -293,13 +298,15 @@
                     </div>
                     <div class="mode-pill" id="pool-city" onclick="selectPracticePool('city')">
                         Cities
-                        <small>30 Targets · 50 Probes</small>
+                        <small>Top 30 Cities</small>
                     </div>
                     <div class="mode-pill" id="pool-combined" onclick="selectPracticePool('combined')">
                         Combined
-                        <small>All 84 Places</small>
+                        <small>States + Cities</small>
                     </div>
                 </div>
+
+                <div id="pool-note"></div>
 
                 <div class="switch-row">
                     <label class="switch">
@@ -335,8 +342,8 @@
     <!-- TAB 4: EXPLORER (Secret Easter Egg: 5 taps on title) -->
     <div id="tab-explorer" class="screen">
         <div style="text-align: center; padding: 20px 10px;">
-            <h3>🧭 Economic DNA Explorer</h3>
-            <p style="margin-bottom: 20px; color: #7f8c8d;">Secret unlocked! Inspect any of the 84 Indian States, UTs, or Cities.</p>
+            <h3>🧭 Statle Explorer</h3>
+            <p style="margin-bottom: 20px; color: #7f8c8d;">Secret unlocked! Freely inspect the GDP profile of any State, UT, or City.</p>
 
             <div class="controls" style="flex-direction: column; align-items: center;">
                 <div class="input-wrapper" style="width: 100%; max-width: 320px; margin: 0 auto; position: relative;">
@@ -433,7 +440,7 @@ const SECTION_MAPPING = [
 const USD_TO_INR_CR = 8500; // $1B = ₹8,500 Cr (₹85/USD)
 
 // --- DISPLAY PREFERENCES ---
-let showGdpValue = false; // Default OFF as requested
+let showGdpValue = false; // Default OFF
 let currencyMode = 'USD'; // 'USD' ($B/$M) or 'INR' (₹ Lakh Cr / ₹ Cr)
 let selectedPracticePool = 'state'; // 'state' | 'city' | 'combined'
 let activeHighlightId = null;
@@ -581,7 +588,7 @@ function getPlayableIndices(pool) {
 }
 
 const Storage = {
-    KEY: 'tradle_india_history_v1',
+    KEY: 'statle_india_history_v1',
     get() {
         const d = localStorage.getItem(this.KEY);
         return d ? JSON.parse(d) : { games: {}, practice: null };
@@ -694,6 +701,17 @@ function selectPracticePool(pool) {
     selectedPracticePool = pool;
     document.querySelectorAll('.mode-pill').forEach(el => el.classList.remove('active'));
     document.getElementById(`pool-${pool}`).classList.add('active');
+
+    const noteEl = document.getElementById('pool-note');
+    if (pool === 'city') {
+        noteEl.textContent = "* Top 50 cities available to guess, but only Top 30 can be the answer.";
+        noteEl.style.display = "block";
+    } else if (pool === 'combined') {
+        noteEl.textContent = "* 36 States/UTs + Top 30 Cities. Top 50 cities available to guess, but only Top 30 can be the answer.";
+        noteEl.style.display = "block";
+    } else {
+        noteEl.style.display = "none";
+    }
 
     // If user switches pool, clear any incompatible in-progress practice game
     const saved = Storage.getPractice();
@@ -983,7 +1001,7 @@ function renderSuggestions(matches, container, onSelect) {
         return;
     }
     container.style.display = 'block';
-    matches.forEach(({ item, matchedAlias }, idx) => {
+    matches.forEach(({ item, matchedAlias }) => {
         const div = document.createElement('div');
         div.className = 'suggestion-item';
         const aliasHtml = matchedAlias ? `<span class="alias-hint">(${matchedAlias})</span>` : '';
