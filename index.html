@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tradle India: Daily Economy Guessing Game</title>
+    <style>
+        /* --- CSS STYLES --- */
+
+        /* Reset & Base */
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f7f9; margin: 0; padding: 0.5rem; color: #333; }
+
+        /* Global Loader */
+        #global-loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #f4f7f9; z-index: 10000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .spinner {
+            width: 40px; height: 40px; border: 4px solid #ddd; border-top: 4px solid #2c3e50;
+            border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 15px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Container */
+        .container { max-width: 1100px; margin: 0 auto; background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); min-height: 90vh; display: none; }
+
+        /* Navigation Tabs */
+        .nav-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .nav-tab { padding: 10px 20px; cursor: pointer; font-weight: bold; color: #7f8c8d; border-radius: 6px; transition: all 0.2s; user-select: none; }
+        .nav-tab:hover { background: #f8f9fa; }
+        .nav-tab.active { background: #2c3e50; color: white; }
+
+        /* Header */
+        header { text-align: center; margin-bottom: 1rem; }
+        h1 { color: #2c3e50; margin: 0 0 5px 0; font-size: 1.8rem; user-select: none; cursor: pointer; }
+        .subtitle { color: #7f8c8d; font-size: 0.9rem; margin-bottom: 1rem; }
+
+        /* Screens */
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        /* --- DAILY DASHBOARD --- */
+        .daily-dashboard { text-align: center; padding: 20px; }
+        .daily-header { font-size: 1.2rem; margin-bottom: 20px; color: #2c3e50; }
+        .daily-slots { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 30px; }
+        .slot-card {
+            width: 115px; height: 130px; border: 2px solid #e1e4e8; border-radius: 8px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; transition: transform 0.2s, border-color 0.2s; background: #fff;
+        }
+        .slot-card:hover { transform: translateY(-3px); border-color: #bdc3c7; }
+        .slot-card.locked { opacity: 0.6; cursor: not-allowed; background: #f9f9f9; }
+        .slot-card.won { border-color: #27ae60; background: #eafaf1; }
+        .slot-card.lost { border-color: #c0392b; background: #fdedec; }
+        .slot-card.progress { border-color: #f39c12; background: #fef9e7; }
+
+        .slot-icon { font-size: 1.8rem; margin-bottom: 6px; }
+        .slot-mode { font-size: 0.75rem; color: #7f8c8d; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; font-weight: 600; }
+        .slot-label { font-size: 0.9rem; font-weight: bold; color: #555; }
+
+        #countdown-timer { font-family: monospace; font-size: 1.1rem; color: #e67e22; margin-top: 20px; }
+
+        /* --- HISTORY TABLE --- */
+        .history-container { overflow-x: auto; }
+        table.history-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        table.history-table th { text-align: left; padding: 12px; background: #f8f9fa; border-bottom: 2px solid #e1e4e8; color: #2c3e50; }
+        table.history-table td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: middle; }
+        table.history-table tbody tr { cursor: pointer; transition: background-color 0.15s ease; }
+        table.history-table tbody tr:hover { background-color: #f1f2f6; }
+
+        .reveal-btn {
+            background: #95a5a6; color: white; padding: 6px 12px; border-radius: 4px;
+            font-size: 0.8rem; cursor: help; border: none; user-select: none; width: 135px;
+            position: relative; z-index: 2;
+        }
+        .reveal-btn:active { background: #e67e22; }
+
+        /* Modal */
+        #action-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 2000; display: none;
+            justify-content: center; align-items: center;
+        }
+        .modal-content { background: white; padding: 25px; border-radius: 8px; text-align: center; max-width: 300px; width: 90%; }
+        .modal-btn { display: block; width: 100%; margin: 10px 0; padding: 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; font-weight: bold; }
+        .btn-retry { background: #3498db; color: white; }
+        .btn-view { background: #95a5a6; color: white; }
+        .btn-cancel { background: transparent; color: #7f8c8d; border: 1px solid #ccc; }
+
+        /* --- GAME UI --- */
+        .game-status-bar {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+            margin-bottom: 1rem; padding: 10px 15px; background: #f8f9fa;
+            border-radius: 8px; border: 1px solid #e1e4e8; font-size: 1.05rem; gap: 10px;
+        }
+        .gdp-controls-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .total-export { font-weight: bold; color: #2c3e50; }
+        .mini-toggle-btn {
+            padding: 5px 10px; font-size: 0.8rem; font-weight: bold; border-radius: 4px;
+            background: #e1e4e8; color: #2c3e50; border: none; cursor: pointer; transition: all 0.15s;
+        }
+        .mini-toggle-btn:hover { background: #d1d5da; }
+        .mini-toggle-btn.active { background: #2c3e50; color: #fff; }
+
+        #legend { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 15px; min-height: 24px; }
+        .legend-item {
+            display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px;
+            border-radius: 4px; font-size: 0.76rem; font-weight: 600; color: #fff;
+            cursor: pointer; user-select: none; transition: transform 0.1s, opacity 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+        .legend-item:hover { transform: translateY(-1px); }
+
+        #chart-wrapper { position: relative; width: 100%; margin-bottom: 1.5rem; overflow: hidden; border-radius: 4px; }
+        #treemap-svg { width: 100%; background: #f0f0f0; display: block; user-select: none; }
+
+        /* Cheat Code Flashbang Overlay */
+        #flashbang-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 20, 147, 0.95);
+            color: #fff; display: flex; justify-content: center; align-items: center;
+            font-size: 3rem; font-weight: 900; text-align: center; text-transform: uppercase;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            z-index: 100; opacity: 0; pointer-events: none;
+            transition: opacity 0.1s ease-in;
+        }
+        #flashbang-overlay.active { opacity: 1; transition: opacity 0.1s ease-out; }
+
+        /* Controls */
+        #message-area { text-align: center; font-size: 1.3rem; font-weight: bold; margin-bottom: 15px; min-height: 30px; }
+        .win { color: #27ae60; }
+        .lose { color: #c0392b; }
+        .scope-note { display: block; font-size: 0.85rem; color: #7f8c8d; font-weight: normal; margin-top: 4px; }
+        .review-mode-banner { background: #f39c12; color: white; padding: 5px 10px; border-radius: 4px; font-size: 0.9rem; display: inline-block; margin-bottom: 5px; }
+
+        .controls {
+            display: flex; gap: 10px; justify-content: center; margin-bottom: 1rem; flex-wrap: wrap;
+            position: relative; z-index: 50;
+        }
+
+        .input-wrapper { position: relative; width: 320px; }
+        input[type="text"] { padding: 12px; width: 100%; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+
+        #suggestions-list {
+            position: absolute; top: 100%; left: 0; right: 0; background: white;
+            border: 1px solid #ccc; border-top: none; border-radius: 0 0 4px 4px;
+            max-height: 250px; overflow-y: auto; box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            display: none; z-index: 1000;
+        }
+        .suggestion-item { padding: 10px 12px; cursor: pointer; border-bottom: 1px solid #f0f0f0; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+        .suggestion-item:hover, .suggestion-item.active-suggestion { background-color: #f0f8ff; }
+        .alias-hint { font-size: 0.78rem; color: #95a5a6; font-weight: normal; }
+
+        button { padding: 12px 24px; background: #2c3e50; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px; transition: background 0.2s; }
+        button:hover { background: #34495e; }
+        button:disabled { background: #bdc3c7; cursor: not-allowed; }
+
+        #back-home-btn { background: #7f8c8d; padding: 8px 16px; font-size: 0.95rem; }
+        #give-up-btn { background: #e74c3c; display: none; }
+        #give-up-btn:hover { background: #c0392b; }
+
+        /* Guess History List */
+        #guess-history { display: flex; flex-direction: column; gap: 8px; max-width: 600px; margin: 20px auto 0 auto; }
+        .history-row {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #fff; border: 1px solid #e1e4e8; padding: 10px 15px;
+            border-radius: 6px; font-size: 0.95rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .history-name { font-weight: bold; color: #2c3e50; text-align: left; flex: 1; }
+        .dna-sim-wrap { display: flex; align-items: center; gap: 10px; min-width: 145px; justify-content: flex-end; }
+        .dna-bar-bg { width: 70px; height: 8px; background: #ecf0f1; border-radius: 4px; overflow: hidden; }
+        .dna-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
+        .dna-pct { font-family: monospace; font-weight: 700; font-size: 0.95rem; min-width: 55px; text-align: right; }
+
+        /* SVG Elements */
+        .section-group { transition: opacity 0.2s; }
+        .node-rect { stroke: #fff; stroke-width: 1px; transition: fill-opacity 0.1s; cursor: pointer; }
+        .node-rect:hover { fill-opacity: 0.85; }
+        .node-text { font-family: -apple-system, sans-serif; fill: white; pointer-events: none; text-shadow: 0 0 3px rgba(0,0,0,0.8); font-weight: 500; }
+        .node-percent { font-family: -apple-system, sans-serif; fill: rgba(255,255,255,0.95); pointer-events: none; font-weight: 400; text-shadow: 0 0 3px rgba(0,0,0,0.8); }
+
+        /* Tooltip */
+        #tooltip { position: fixed; display: none; background: rgba(0, 0, 0, 0.95); color: #fff; padding: 10px 14px; border-radius: 4px; font-size: 14px; pointer-events: none; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.2); max-width: 260px; }
+        #tooltip strong { display: block; margin-bottom: 4px; color: #fff; font-size: 15px; }
+        #tooltip .sub { color: #ccc; font-size: 12px; margin-bottom: 2px; }
+
+        #loader { text-align: center; display: none; margin: 40px; font-size: 1.2rem; color: #2c3e50; }
+
+        /* --- PRACTICE SETTINGS & MODE PILLS --- */
+        .settings-group { max-width: 380px; margin: 20px auto; text-align: left; background: #f8f9fa; padding: 18px 20px; border-radius: 8px; border: 1px solid #e1e4e8; }
+        .settings-group h4 { margin: 0 0 12px 0; color: #2c3e50; text-align: center; font-size: 1rem; }
+
+        .mode-selector { display: flex; gap: 8px; margin-bottom: 18px; }
+        .mode-pill {
+            flex: 1; text-align: center; padding: 10px 8px; border-radius: 6px;
+            border: 2px solid #e1e4e8; background: #fff; color: #2c3e50;
+            font-weight: bold; font-size: 0.9rem; cursor: pointer; user-select: none; transition: all 0.15s;
+        }
+        .mode-pill:hover { border-color: #bdc3c7; }
+        .mode-pill.active { background: #2c3e50; color: #fff; border-color: #2c3e50; }
+        .mode-pill small { display: block; font-weight: normal; font-size: 0.72rem; opacity: 0.8; margin-top: 2px; }
+
+        .switch-row { display: flex; align-items: center; justify-content: center; gap: 12px; padding-top: 12px; border-top: 1px solid #e1e4e8; }
+        .switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #bdc3c7; transition: .3s; border-radius: 30px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        input:checked + .slider { background-color: #2c3e50; }
+        input:checked + .slider:before { transform: translateX(18px); }
+        #unlimited-toggle:checked + .slider { background-color: #e67e22; }
+        .switch-label { color: #2c3e50; font-weight: bold; cursor: pointer; user-select: none; font-size: 0.95rem; }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            body { padding: 0.2rem; }
+            .container { padding: 0.5rem; }
+            h1 { font-size: 1.5rem; }
+            .game-status-bar { flex-direction: column; align-items: stretch; text-align: center; }
+            .gdp-controls-wrap { justify-content: center; }
+            .controls { flex-direction: column; }
+            .input-wrapper { width: 100%; }
+            button { width: 100%; padding: 14px; }
+            #back-home-btn { width: auto; }
+            #tooltip.mobile-fixed { top: auto !important; bottom: 20px !important; left: 50% !important; transform: translateX(-50%); width: 90%; max-width: none; text-align: center; }
+            .settings-group { max-width: 100%; }
+            #flashbang-overlay { font-size: 1.8rem; padding: 20px; box-sizing: border-box; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Global Loader -->
+<div id="global-loader">
+    <div class="spinner"></div>
+    <div>Loading India Economic DNA...</div>
+</div>
+
+<div class="container" id="main-container">
+    <header>
+        <h1 id="app-title">Tradle India</h1>
+        <div class="subtitle">Guess the State or City from its Economic DNA</div>
+    </header>
+
+    <!-- Navigation -->
+    <div class="nav-tabs">
+        <div class="nav-tab" onclick="switchTab('daily')">Daily Challenge</div>
+        <div class="nav-tab active" onclick="switchTab('practice')">Practice</div>
+        <div class="nav-tab" onclick="switchTab('history')">History</div>
+    </div>
+
+    <!-- TAB 1: DAILY DASHBOARD -->
+    <div id="tab-daily" class="screen">
+        <div class="daily-dashboard">
+            <div class="daily-header">Daily Puzzles (<span id="daily-date-display">---</span>)</div>
+
+            <div class="daily-slots">
+                <div class="slot-card" id="slot-1" onclick="startDailyGame(1)">
+                    <div class="slot-icon">1️⃣</div>
+                    <div class="slot-mode">State</div>
+                    <div class="slot-label">Play</div>
+                </div>
+                <div class="slot-card locked" id="slot-2" onclick="startDailyGame(2)">
+                    <div class="slot-icon">2️⃣</div>
+                    <div class="slot-mode">City</div>
+                    <div class="slot-label">Locked</div>
+                </div>
+                <div class="slot-card locked" id="slot-3" onclick="startDailyGame(3)">
+                    <div class="slot-icon">3️⃣</div>
+                    <div class="slot-mode">Combined</div>
+                    <div class="slot-label">Locked</div>
+                </div>
+            </div>
+
+            <div id="countdown-timer">Next Daily Games: --:--:--</div>
+        </div>
+    </div>
+
+    <!-- TAB 2: PRACTICE -->
+    <div id="tab-practice" class="screen active">
+        <div style="text-align: center; padding: 20px 10px;">
+            <h3>Practice Mode</h3>
+            <p style="margin-bottom: 20px; color: #7f8c8d;">Play unlimited games and compare Economic DNA similarity.</p>
+
+            <button onclick="startPracticeGame()" style="max-width: 260px; margin-bottom: 15px;">Start / Resume Game</button>
+
+            <div class="settings-group">
+                <h4>Select Game Pool</h4>
+                <div class="mode-selector">
+                    <div class="mode-pill active" id="pool-state" onclick="selectPracticePool('state')">
+                        States
+                        <small>36 States/UTs</small>
+                    </div>
+                    <div class="mode-pill" id="pool-city" onclick="selectPracticePool('city')">
+                        Cities
+                        <small>30 Targets · 50 Probes</small>
+                    </div>
+                    <div class="mode-pill" id="pool-combined" onclick="selectPracticePool('combined')">
+                        Combined
+                        <small>All 84 Places</small>
+                    </div>
+                </div>
+
+                <div class="switch-row">
+                    <label class="switch">
+                        <input type="checkbox" id="unlimited-toggle">
+                        <span class="slider"></span>
+                    </label>
+                    <label for="unlimited-toggle" class="switch-label" style="color: #e67e22;">Unlimited Guesses</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: HISTORY -->
+    <div id="tab-history" class="screen">
+        <div class="history-container">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Slot</th>
+                        <th>Result</th>
+                        <th>Answer</th>
+                    </tr>
+                </thead>
+                <tbody id="history-table-body"></tbody>
+            </table>
+        </div>
+        <div style="text-align:center; padding: 20px; color: #7f8c8d; font-size: 0.9rem;">
+            * Tap a row to view the treemap and your guesses.
+        </div>
+    </div>
+
+    <!-- TAB 4: EXPLORER (Secret Easter Egg: 5 taps on title) -->
+    <div id="tab-explorer" class="screen">
+        <div style="text-align: center; padding: 20px 10px;">
+            <h3>🧭 Economic DNA Explorer</h3>
+            <p style="margin-bottom: 20px; color: #7f8c8d;">Secret unlocked! Inspect any of the 84 Indian States, UTs, or Cities.</p>
+
+            <div class="controls" style="flex-direction: column; align-items: center;">
+                <div class="input-wrapper" style="width: 100%; max-width: 320px; margin: 0 auto; position: relative;">
+                    <input type="text" id="explorer-input" placeholder="Search any State or City..." autocomplete="off">
+                    <div id="explorer-suggestions-list" style="position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid #ccc; border-top: none; border-radius: 0 0 4px 4px; max-height: 250px; overflow-y: auto; box-shadow: 0 4px 8px rgba(0,0,0,0.15); display: none; z-index: 1000;"></div>
+                </div>
+            </div>
+
+            <button onclick="switchTab('practice')" style="margin-top: 30px; background: #7f8c8d;">Close Explorer</button>
+        </div>
+    </div>
+
+    <!-- GAME AREA -->
+    <div id="game-screen" class="screen">
+        <div id="loader">Loading Data...</div>
+
+        <div id="game-ui" style="display: none;">
+            <div class="game-status-bar">
+                <button id="back-home-btn" onclick="exitGame()">← Menu</button>
+
+                <div class="gdp-controls-wrap">
+                    <div class="total-export" id="total-export-display">Total GDP: Hidden</div>
+                    <button type="button" class="mini-toggle-btn" id="toggle-show-gdp" onclick="toggleShowGdp()">👁️ Show GDP</button>
+                    <button type="button" class="mini-toggle-btn" id="toggle-currency" onclick="toggleCurrency()" style="display: none;">$B ⇄ ₹ Cr</button>
+                </div>
+
+                <div class="lives">Lives: <span id="lives-count">❤️❤️❤️❤️❤️</span></div>
+            </div>
+
+            <div id="legend"></div>
+
+            <div id="chart-wrapper">
+                <svg id="treemap-svg" viewBox="0 0 1000 500" preserveAspectRatio="none"></svg>
+                <div id="flashbang-overlay"></div>
+            </div>
+
+            <div id="message-area"></div>
+
+            <div class="controls" id="controls-area">
+                <div class="input-wrapper">
+                    <input type="text" id="guess-input" placeholder="Type a State or City..." autocomplete="off">
+                    <div id="suggestions-list"></div>
+                </div>
+                <button id="guess-btn">GUESS</button>
+                <button id="give-up-btn" onclick="giveUpPractice()">GIVE UP</button>
+            </div>
+
+            <div class="controls" id="post-game-controls" style="display: none;">
+                <button id="next-action-btn">CONTINUE</button>
+            </div>
+
+            <div id="guess-history"></div>
+        </div>
+    </div>
+
+</div>
+
+<div id="tooltip"></div>
+
+<!-- Modal for History Actions -->
+<div id="action-modal">
+    <div class="modal-content">
+        <h3 id="modal-title">Game Over</h3>
+        <p id="modal-desc">What would you like to do?</p>
+        <button class="modal-btn btn-retry" id="modal-retry-btn">🔄 Try Again (Practice)</button>
+        <button class="modal-btn btn-view" id="modal-view-btn">👁️ View Solution</button>
+        <button class="modal-btn btn-cancel" onclick="closeModal()">Cancel</button>
+    </div>
+</div>
+
+<script>
+// --- GLOBAL ASSETS ---
+let EXPORTS_DATA = {};
+let ITEMS_MAP = {};
+let SECTIONS_DICT = {};
+let ENTITIES = []; // All 84 loaded entities
+
+// --- 12 CATEGORY COLORS & SHORT LABELS ---
+const SECTION_MAPPING = [
+    { id: 1,  short: "IT & Digital",      color: "#0288D1" }, // Electric Cyan-Blue
+    { id: 2,  short: "Finance & Banking", color: "#6A1B9A" }, // Royal Purple
+    { id: 3,  short: "Real Estate/Infra", color: "#546E7A" }, // Concrete Slate Gray
+    { id: 4,  short: "Trade & Ports",     color: "#E65100" }, // Cargo Orange
+    { id: 5,  short: "Tourism & Media",   color: "#D99B00" }, // Deep Marigold Gold
+    { id: 6,  short: "Public, Edu & Med", color: "#00838F" }, // Medical Teal
+    { id: 7,  short: "Autos & Engg",      color: "#1A237E" }, // Industrial Cobalt
+    { id: 8,  short: "Pharma, Chem & Oil",color: "#AD1457" }, // Deep Magenta
+    { id: 9,  short: "Textiles & Gems",   color: "#C62828" }, // Crimson / Terracotta
+    { id: 10, short: "Food & Sugar",      color: "#689F38" }, // Harvest Olive
+    { id: 11, short: "Mining, Metals/Pwr",color: "#5D4037" }, // Earth Brown
+    { id: 12, short: "Agri, Dairy & Fish",color: "#1B5E20" }  // Emerald Green
+];
+
+const USD_TO_INR_CR = 8500; // $1B = ₹8,500 Cr (₹85/USD)
+
+// --- DISPLAY PREFERENCES ---
+let showGdpValue = false; // Default OFF as requested
+let currencyMode = 'USD'; // 'USD' ($B/$M) or 'INR' (₹ Lakh Cr / ₹ Cr)
+let selectedPracticePool = 'state'; // 'state' | 'city' | 'combined'
+let activeHighlightId = null;
+
+// --- UTILITIES ---
+class SeededRNG {
+    constructor(seedString) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < seedString.length; i++) {
+            h = Math.imul(h ^ seedString.charCodeAt(i), 16777619);
+        }
+        this.seed = h;
+    }
+    next() {
+        let t = this.seed += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+}
+
+function getISTDateString() {
+    return new Date().toLocaleString("en-CA", { timeZone: "Asia/Kolkata" }).split(',')[0];
+}
+
+function formatTotalGdp(usdVal) {
+    if (!showGdpValue && gameState.mode !== 'explorer') return "Total GDP: Hidden";
+    const bVal = usdVal / 1e9;
+    if (currencyMode === 'USD') {
+        return `Total GDP: $${bVal >= 10 ? bVal.toFixed(1) : bVal.toFixed(2)} B`;
+    } else {
+        const crVal = bVal * USD_TO_INR_CR;
+        if (crVal >= 100000) {
+            return `Total GDP: ₹${(crVal / 100000).toFixed(2)} Lakh Cr`;
+        }
+        return `Total GDP: ₹${Math.round(crVal).toLocaleString('en-IN')} Cr`;
+    }
+}
+
+function formatLeafValue(usdVal) {
+    if (currencyMode === 'USD') {
+        const mVal = usdVal / 1e6;
+        if (mVal >= 1000) return `$${(mVal / 1000).toFixed(2)} B`;
+        return `$${Math.round(mVal).toLocaleString()} M`;
+    } else {
+        const crVal = (usdVal / 1e9) * USD_TO_INR_CR;
+        if (crVal >= 100000) return `₹${(crVal / 100000).toFixed(2)} Lakh Cr`;
+        return `₹${Math.round(crVal).toLocaleString('en-IN')} Cr`;
+    }
+}
+
+function toggleShowGdp() {
+    showGdpValue = !showGdpValue;
+    const showBtn = document.getElementById('toggle-show-gdp');
+    const currBtn = document.getElementById('toggle-currency');
+
+    showBtn.classList.toggle('active', showGdpValue);
+    showBtn.textContent = showGdpValue ? "🙈 Hide GDP" : "👁️ Show GDP";
+    currBtn.style.display = showGdpValue ? "inline-block" : "none";
+
+    if (gameState.targetCountry) {
+        const total = EXPORTS_DATA[gameState.targetCountry.id].meta.total_exports;
+        document.getElementById('total-export-display').textContent = formatTotalGdp(total);
+    }
+}
+
+function toggleCurrency() {
+    currencyMode = currencyMode === 'USD' ? 'INR' : 'USD';
+    const currBtn = document.getElementById('toggle-currency');
+    currBtn.textContent = currencyMode === 'USD' ? "$B ⇄ ₹ Cr (USD)" : "$B ⇄ ₹ Cr (INR)";
+
+    if (gameState.targetCountry) {
+        const total = EXPORTS_DATA[gameState.targetCountry.id].meta.total_exports;
+        document.getElementById('total-export-display').textContent = formatTotalGdp(total);
+    }
+}
+
+// --- COSINE SIMILARITY ENGINE ---
+function getEntityVector(entityId) {
+    const data = EXPORTS_DATA[entityId];
+    if (!data) return {};
+    const total = data.meta.total_exports;
+    const vec = {};
+    const secLeafSum = {};
+
+    (data.top_products || []).forEach(p => {
+        vec[p.id] = p.s;
+        const sid = String(Math.floor(parseInt(p.id, 10) / 100));
+        secLeafSum[sid] = (secLeafSum[sid] || 0) + p.s;
+    });
+
+    // Include residual 'Other [Section]' so 100% of the economy vector is represented
+    Object.keys(data.sections || {}).forEach(sid => {
+        const secPct = (data.sections[sid] / total) * 100.0;
+        const rem = Math.max(0, secPct - (secLeafSum[sid] || 0));
+        if (rem > 0.01) {
+            vec["other_" + sid] = rem;
+        }
+    });
+
+    return vec;
+}
+
+function calculateCosineSimilarity(idA, idB) {
+    if (idA === idB) return 100.0;
+    const vecA = getEntityVector(idA);
+    const vecB = getEntityVector(idB);
+    const keys = new Set([...Object.keys(vecA), ...Object.keys(vecB)]);
+
+    let dot = 0, normA = 0, normB = 0;
+    keys.forEach(k => {
+        const a = vecA[k] || 0;
+        const b = vecB[k] || 0;
+        dot += a * b;
+        normA += a * a;
+        normB += b * b;
+    });
+
+    if (normA === 0 || normB === 0) return 0.0;
+    return Math.min(99.9, (dot / (Math.sqrt(normA) * Math.sqrt(normB))) * 100.0);
+}
+
+function getSimColor(sim) {
+    if (sim >= 80) return "#27ae60"; // Burning Green
+    if (sim >= 60) return "#e67e22"; // Hot Orange
+    if (sim >= 38) return "#f1c40f"; // Warm Amber
+    return "#7f8c8d";                // Cold Slate
+}
+
+// --- POOL FILTERING ---
+function entityMatchesPool(entity, pool) {
+    if (pool === 'state') return entity.type === 'state' || entity.type === 'both';
+    if (pool === 'city') return entity.type === 'city' || entity.type === 'both';
+    return true; // 'combined'
+}
+
+function getPlayableIndices(pool) {
+    const indices = [];
+    ENTITIES.forEach((e, idx) => {
+        if (e.playable && entityMatchesPool(e, pool)) {
+            indices.push(idx);
+        }
+    });
+    return indices;
+}
+
+const Storage = {
+    KEY: 'tradle_india_history_v1',
+    get() {
+        const d = localStorage.getItem(this.KEY);
+        return d ? JSON.parse(d) : { games: {}, practice: null };
+    },
+    save(data) {
+        localStorage.setItem(this.KEY, JSON.stringify(data));
+    },
+    getDaily(date, slot) {
+        const data = this.get();
+        if (data.games[date] && data.games[date][slot]) return data.games[date][slot];
+        return null;
+    },
+    saveDaily(date, slot, state) {
+        const data = this.get();
+        if (!data.games[date]) data.games[date] = {};
+        data.games[date][slot] = state;
+        this.save(data);
+    },
+    getPractice() {
+        return this.get().practice;
+    },
+    savePractice(state) {
+        const data = this.get();
+        data.practice = state;
+        this.save(data);
+    },
+    clearPractice() {
+        const data = this.get();
+        data.practice = null;
+        this.save(data);
+    }
+};
+
+// --- GAME STATE ---
+let gameState = {
+    targetCountry: null,
+    targetIndex: -1,
+    lives: 5,
+    isGameOver: false,
+    mode: 'practice',
+    pool: 'state',
+    slot: null,
+    guesses: [],
+    unlimited: false
+};
+
+// --- INITIALIZATION ---
+async function startApp() {
+    try {
+        const [expRes, itemsRes, secRes] = await Promise.all([
+            fetch('data.json'),
+            fetch('items.json'),
+            fetch('sections.json')
+        ]);
+
+        EXPORTS_DATA = await expRes.json();
+        ITEMS_MAP = await itemsRes.json();
+        SECTIONS_DICT = await secRes.json();
+
+        ENTITIES = Object.values(EXPORTS_DATA)
+            .map(d => ({
+                id: d.meta.id,
+                name: d.meta.name,
+                type: d.meta.type,
+                playable: d.meta.playable,
+                total_exports: d.meta.total_exports,
+                aliases: d.meta.aliases || [],
+                scope: d.meta.scope || ""
+            }))
+            .sort((a, b) => b.total_exports - a.total_exports);
+
+        initTabs();
+        updateDailyDashboard();
+        renderHistory();
+        startCountdown();
+
+        document.getElementById('global-loader').style.display = 'none';
+        document.getElementById('main-container').style.display = 'block';
+    } catch (err) {
+        document.querySelector('#global-loader').innerHTML =
+            `<div style="color:#c0392b; font-weight:bold; padding:20px; text-align:center;">
+                Error loading game files (data.json, items.json, sections.json).<br>
+                Run <code>python validate_and_build.py</code> first and serve via a local web server.<br>
+                <small>${err.message}</small>
+            </div>`;
+        console.error(err);
+    }
+}
+
+startApp();
+
+// --- TAB & POOL LOGIC ---
+function initTabs() {
+    switchTab('practice');
+}
+
+function switchTab(tabName) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+
+    document.getElementById(`tab-${tabName}`).classList.add('active');
+    const targetNavTab = document.querySelector(`.nav-tab[onclick="switchTab('${tabName}')"]`);
+    if (targetNavTab) targetNavTab.classList.add('active');
+
+    if (tabName === 'daily') updateDailyDashboard();
+    if (tabName === 'history') renderHistory();
+}
+
+function selectPracticePool(pool) {
+    selectedPracticePool = pool;
+    document.querySelectorAll('.mode-pill').forEach(el => el.classList.remove('active'));
+    document.getElementById(`pool-${pool}`).classList.add('active');
+
+    // If user switches pool, clear any incompatible in-progress practice game
+    const saved = Storage.getPractice();
+    if (saved && saved.pool !== pool) {
+        Storage.clearPractice();
+    }
+}
+
+// --- DAILY LOGIC (Slot 1: State, Slot 2: City, Slot 3: Combined) ---
+function getDailySlotPool(slot) {
+    if (slot === 1) return 'state';
+    if (slot === 2) return 'city';
+    return 'combined';
+}
+
+function getDailyPuzzles(dateStr) {
+    const rng = new SeededRNG(dateStr);
+    const statePool = getPlayableIndices('state');
+    const cityPool = getPlayableIndices('city');
+    const combinedPool = getPlayableIndices('combined');
+
+    const idx1 = statePool[Math.floor(rng.next() * statePool.length)];
+    let idx2 = cityPool[Math.floor(rng.next() * cityPool.length)];
+    if (idx2 === idx1 && cityPool.length > 1) {
+        idx2 = cityPool[(cityPool.indexOf(idx2) + 1) % cityPool.length];
+    }
+    let idx3 = combinedPool[Math.floor(rng.next() * combinedPool.length)];
+    while ((idx3 === idx1 || idx3 === idx2) && combinedPool.length > 2) {
+        idx3 = combinedPool[Math.floor(rng.next() * combinedPool.length)];
+    }
+
+    return [idx1, idx2, idx3];
+}
+
+function updateDailyDashboard() {
+    const dateStr = getISTDateString();
+    document.getElementById('daily-date-display').textContent = dateStr;
+    const history = Storage.get().games[dateStr] || {};
+
+    const slots = [1, 2, 3];
+    let locked = false;
+
+    slots.forEach((s) => {
+        const el = document.getElementById(`slot-${s}`);
+        const gameData = history[s];
+
+        el.className = 'slot-card';
+        el.onclick = null;
+
+        if (gameData && (gameData.status === 'WON' || gameData.status === 'LOST')) {
+            el.classList.add(gameData.status === 'WON' ? 'won' : 'lost');
+            el.querySelector('.slot-label').textContent = gameData.status === 'WON' ? "Won" : "Lost";
+            el.onclick = () => alert("Game Finished. Check History.");
+        } else if (gameData && gameData.status === 'IN_PROGRESS') {
+            el.classList.add('progress');
+            el.querySelector('.slot-label').textContent = "Resume";
+            el.onclick = () => startDailyGame(s);
+            locked = true;
+        } else {
+            if (locked) {
+                el.classList.add('locked');
+                el.querySelector('.slot-label').textContent = "Locked";
+            } else {
+                el.querySelector('.slot-label').textContent = "Play";
+                el.onclick = () => startDailyGame(s);
+                locked = true;
+            }
+        }
+    });
+}
+
+function startCountdown() {
+    setInterval(() => {
+        const now = new Date();
+        const istString = now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" });
+        const istDate = new Date(istString);
+
+        const nextMidnight = new Date(istDate);
+        nextMidnight.setHours(24, 0, 0, 0);
+
+        const diff = nextMidnight - istDate;
+        const h = Math.floor(diff / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+
+        document.getElementById('countdown-timer').textContent =
+            `Next Daily Games: ${h}h ${m}m ${s}s`;
+    }, 1000);
+}
+
+// --- GAME LAUNCHERS ---
+function startPracticeGame() {
+    const saved = Storage.getPractice();
+    const unlimitedToggle = document.getElementById('unlimited-toggle').checked;
+
+    if (saved && saved.status === 'IN_PROGRESS' && saved.pool === selectedPracticePool && ENTITIES[saved.targetIndex]) {
+        const useUnlimited = saved.unlimited !== undefined ? saved.unlimited : unlimitedToggle;
+        initGame('practice', saved.targetIndex, null, saved.guesses, saved.lives, useUnlimited, saved.pool);
+    } else {
+        const validIndices = getPlayableIndices(selectedPracticePool);
+        const targetIdx = validIndices[Math.floor(Math.random() * validIndices.length)];
+        initGame('practice', targetIdx, null, [], 5, unlimitedToggle, selectedPracticePool);
+    }
+}
+
+function giveUpPractice() {
+    if (confirm("Are you sure you want to give up? The answer will be revealed.")) {
+        gameState.lives = 0;
+        document.getElementById('lives-count').textContent = "💔".repeat(5);
+        endGame(false);
+    }
+}
+
+function startDailyGame(slot) {
+    const dateStr = getISTDateString();
+    const puzzles = getDailyPuzzles(dateStr);
+    const targetIdx = puzzles[slot - 1];
+    const pool = getDailySlotPool(slot);
+
+    const saved = Storage.getDaily(dateStr, slot);
+    if (saved && saved.status === 'IN_PROGRESS') {
+        initGame('daily', targetIdx, slot, saved.guesses, saved.lives, false, pool);
+    } else {
+        initGame('daily', targetIdx, slot, [], 5, false, pool);
+    }
+}
+
+function startReviewGame(date, slot) {
+    const gameData = Storage.getDaily(date, slot);
+    if (!gameData) return;
+    const puzzles = getDailyPuzzles(date);
+    const targetIdx = puzzles[slot - 1];
+    initGame('review', targetIdx, slot, gameData.guesses, 0, false, getDailySlotPool(slot));
+}
+
+function startRetryGame(date, slot) {
+    const puzzles = getDailyPuzzles(date);
+    const targetIdx = puzzles[slot - 1];
+    initGame('retry', targetIdx, null, [], 5, false, getDailySlotPool(slot));
+}
+
+// --- CORE GAME LOGIC ---
+function initGame(mode, targetIdx, slot = null, historicalGuesses = [], savedLives = 5, unlimited = false, pool = 'combined') {
+    gameState = {
+        mode: mode,
+        pool: pool,
+        targetIndex: targetIdx,
+        targetCountry: ENTITIES[targetIdx],
+        slot: slot,
+        lives: savedLives,
+        isGameOver: false,
+        guesses: [],
+        unlimited: unlimited
+    };
+
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('game-screen').classList.add('active');
+    document.getElementById('controls-area').style.display = 'flex';
+
+    document.getElementById('game-ui').style.display = 'none';
+    document.getElementById('loader').style.display = 'block';
+    document.getElementById('guess-history').innerHTML = '';
+    document.getElementById('message-area').textContent = '';
+    document.getElementById('message-area').className = '';
+
+    if (gameState.unlimited) {
+        document.getElementById('lives-count').textContent = "∞";
+    } else {
+        document.getElementById('lives-count').textContent = "❤️".repeat(gameState.lives) + "💔".repeat(5 - gameState.lives);
+    }
+
+    const input = document.getElementById('guess-input');
+    const btn = document.getElementById('guess-btn');
+    const giveUpBtn = document.getElementById('give-up-btn');
+
+    const poolLabel = pool === 'state' ? 'State or UT' : (pool === 'city' ? 'City' : 'State or City');
+    input.placeholder = `Type a ${poolLabel}...`;
+    input.value = '';
+    input.disabled = false;
+    btn.style.display = 'inline-block';
+    document.getElementById('post-game-controls').style.display = 'none';
+
+    giveUpBtn.style.display = mode === 'practice' ? 'inline-block' : 'none';
+
+    if (mode === 'review') {
+        input.disabled = true;
+        btn.style.display = 'none';
+        document.getElementById('message-area').innerHTML = `<span class="review-mode-banner">Review Mode: ${gameState.targetCountry.name}</span>`;
+    }
+
+    fetchDataForCountry(gameState.targetCountry);
+
+    if (historicalGuesses.length > 0) {
+        historicalGuesses.forEach(idx => {
+            if (!ENTITIES[idx]) return;
+            gameState.guesses.push(idx);
+            addGuessToUI(ENTITIES[idx], gameState.targetCountry);
+        });
+    }
+
+    if (mode === 'review') {
+        const won = historicalGuesses.includes(targetIdx);
+        endGame(won, true);
+    }
+}
+
+// --- CHEAT CODES ---
+const VC_CHEATS = [
+    "ABITDRIEG", "AHAIRDRESSERSCAR", "AIRSHIP", "ALOVELYDAY", "AMERICAHELICOPTER",
+    "APLEASANTDAY", "ASPIRINE", "BETTERTHANWALKING", "BIGBANG", "BOOOOOOORING",
+    "CANTSEEATHING", "CATSANDDOGS", "CERTAINDEATH", "CHASINGSTAT", "CHEATSHAVEBEENCRACKED",
+    "CHICKSWITHGUNS", "COMEFLYWITHME", "DEEPFRIEDMARSBARS", "EXPANDDOME", "FANNYMAGNET",
+    "FIGHTFIGHTFIGHT", "FLYINGWAYS", "FOXYLITTLETHING", "FREEWAYFORANGELJOY", "FULLCITYPEOPLEMINES",
+    "GETTHEREAMAZINGLYFAST", "GETTHEREFAST", "GETTHEREQUICKLY", "GETTHEREVERYFASTINDEED", "GREENLIGHT",
+    "GRIPISEVERYTHING", "HOPINGIRL", "ICANTTAKEITANYMORE", "IDONTHAVETHEMONEYSONNY", "ILOOKLIKEHILARY",
+    "IWANTBIGTITS", "IWANTITPAINTEDBLACK", "LEAVEMEALONE", "LIFEISPASSINGMEBY", "LOADSOFLITTLETHINGS",
+    "LOOKLIKELANCE", "MIAMITRAFFIC", "MYSONISALAWYER", "NOBODYLIKESME", "NUTTERTOOLS",
+    "ONEARMEDBANDIT", "ONSPEED", "OURGODGIVENRIGHTTOBEARARMS", "PANZER", "PRECIOUSPROTECTION",
+    "PROFESSIONALTOOLS", "PROGRAMMER", "ROCKANDROLLCAR", "ROCKANDROLLMAN", "RUBBISHCAR",
+    "SEAWAYS", "STILLLIKEDRESSINGUP", "THELASTRIDE", "THUGSTOOLS", "TRAVELINSTYLE",
+    "WELOVEOURDICK", "WHEELSAREALLINEED", "YOUCANTLEAVEMEALONE", "YOUWONTTAKEMEALIVE"
+].map(c => c.toLowerCase());
+
+let keyBuffer = "";
+document.addEventListener("keydown", (e) => {
+    if (gameState.mode !== 'practice' || gameState.isGameOver || !gameState.targetCountry) return;
+    if (e.key.length === 1) {
+        keyBuffer += e.key.toLowerCase();
+        if (keyBuffer.length > 35) keyBuffer = keyBuffer.slice(-35);
+
+        if (keyBuffer.endsWith("answerkavali")) {
+            keyBuffer = "";
+            triggerFlashbang(gameState.targetCountry.name);
+            return;
+        }
+        for (let cheat of VC_CHEATS) {
+            if (keyBuffer.endsWith(cheat)) {
+                keyBuffer = "";
+                const firstLetter = gameState.targetCountry.name.charAt(0).toUpperCase();
+                triggerFlashbang(`First letter is ${firstLetter}`);
+                break;
+            }
+        }
+    }
+});
+
+function triggerFlashbang(text) {
+    const flashbang = document.getElementById("flashbang-overlay");
+    flashbang.textContent = text;
+    flashbang.classList.add("active");
+    setTimeout(() => flashbang.classList.remove("active"), 1000);
+}
+
+// --- AUTOCOMPLETE & GUESS INPUT ---
+document.getElementById('guess-btn').addEventListener('click', handleGuess);
+const inputElement = document.getElementById('guess-input');
+const suggestionsList = document.getElementById('suggestions-list');
+let activeSuggestionIndex = -1;
+
+function searchEntities(query, pool) {
+    const val = query.trim().toLowerCase();
+    if (!val) return [];
+
+    const startsMatches = [];
+    const containsMatches = [];
+
+    ENTITIES.forEach(item => {
+        if (!entityMatchesPool(item, pool)) return;
+        const nameLower = item.name.toLowerCase();
+        const matchedAlias = (item.aliases || []).find(a => a.toLowerCase().includes(val));
+
+        if (nameLower.startsWith(val)) {
+            startsMatches.push({ item, matchedAlias: null });
+        } else if (nameLower.includes(val) || matchedAlias) {
+            containsMatches.push({ item, matchedAlias });
+        }
+    });
+
+    return [...startsMatches, ...containsMatches];
+}
+
+function renderSuggestions(matches, container, onSelect) {
+    container.innerHTML = '';
+    activeSuggestionIndex = -1;
+    if (matches.length === 0) {
+        container.style.display = 'none';
+        return;
+    }
+    container.style.display = 'block';
+    matches.forEach(({ item, matchedAlias }, idx) => {
+        const div = document.createElement('div');
+        div.className = 'suggestion-item';
+        const aliasHtml = matchedAlias ? `<span class="alias-hint">(${matchedAlias})</span>` : '';
+        div.innerHTML = `<span>${item.name}</span>${aliasHtml}`;
+        div.addEventListener('click', () => onSelect(item));
+        container.appendChild(div);
+    });
+}
+
+inputElement.addEventListener('input', function() {
+    if (gameState.isGameOver || gameState.mode === 'review') return;
+    const matches = searchEntities(this.value, gameState.pool);
+    renderSuggestions(matches, suggestionsList, (selected) => {
+        inputElement.value = selected.name;
+        suggestionsList.style.display = 'none';
+        inputElement.focus();
+    });
+});
+
+inputElement.addEventListener('keydown', function(e) {
+    const items = suggestionsList.querySelectorAll('.suggestion-item');
+    if (suggestionsList.style.display === 'block' && items.length > 0) {
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            activeSuggestionIndex = (activeSuggestionIndex + 1) % items.length;
+            items.forEach((el, i) => el.classList.toggle('active-suggestion', i === activeSuggestionIndex));
+            items[activeSuggestionIndex].scrollIntoView({ block: 'nearest' });
+            return;
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeSuggestionIndex = (activeSuggestionIndex - 1 + items.length) % items.length;
+            items.forEach((el, i) => el.classList.toggle('active-suggestion', i === activeSuggestionIndex));
+            items[activeSuggestionIndex].scrollIntoView({ block: 'nearest' });
+            return;
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (activeSuggestionIndex >= 0 && items[activeSuggestionIndex]) {
+                items[activeSuggestionIndex].click();
+            }
+            handleGuess();
+            return;
+        }
+    } else if (e.key === 'Enter') {
+        e.preventDefault();
+        handleGuess();
+    }
+});
+
+document.addEventListener('click', e => {
+    if (e.target !== inputElement) suggestionsList.style.display = 'none';
+});
+
+function handleGuess() {
+    if (gameState.isGameOver) return;
+    const val = inputElement.value.trim().toLowerCase();
+    if (!val) return;
+
+    // Match exact name or exact alias within the active pool
+    let guessIdx = ENTITIES.findIndex(c =>
+        entityMatchesPool(c, gameState.pool) &&
+        (c.name.toLowerCase() === val || (c.aliases || []).some(a => a.toLowerCase() === val))
+    );
+
+    // Fallback to top suggestion if unambiguous
+    if (guessIdx === -1) {
+        const matches = searchEntities(val, gameState.pool);
+        if (matches.length === 1) {
+            guessIdx = ENTITIES.findIndex(c => c.id === matches[0].item.id);
+        }
+    }
+
+    if (guessIdx === -1) {
+        alert("Please select a valid place from the list.");
+        return;
+    }
+
+    if (gameState.guesses.includes(guessIdx)) {
+        alert("You already guessed that!");
+        inputElement.value = "";
+        return;
+    }
+
+    const guessCountry = ENTITIES[guessIdx];
+    gameState.guesses.push(guessIdx);
+
+    addGuessToUI(guessCountry, gameState.targetCountry);
+    inputElement.value = "";
+    suggestionsList.style.display = 'none';
+
+    if (guessIdx === gameState.targetIndex) {
+        endGame(true);
+    } else {
+        if (!gameState.unlimited) {
+            gameState.lives--;
+            document.getElementById('lives-count').textContent = "❤️".repeat(gameState.lives) + "💔".repeat(5 - gameState.lives);
+            if (gameState.lives <= 0) endGame(false);
+        }
+    }
+
+    if (!gameState.isGameOver) {
+        const stateToSave = {
+            status: 'IN_PROGRESS',
+            lives: gameState.lives,
+            guesses: gameState.guesses,
+            targetIndex: gameState.targetIndex,
+            unlimited: gameState.unlimited,
+            pool: gameState.pool
+        };
+
+        if (gameState.mode === 'daily') {
+            Storage.saveDaily(getISTDateString(), gameState.slot, stateToSave);
+        } else if (gameState.mode === 'practice') {
+            Storage.savePractice(stateToSave);
+        }
+    }
+}
+
+function addGuessToUI(guessEntity, targetEntity) {
+    const row = document.createElement('div');
+    row.className = 'history-row';
+
+    const isWinner = guessEntity.id === targetEntity.id;
+    const sim = calculateCosineSimilarity(guessEntity.id, targetEntity.id);
+    const color = getSimColor(sim);
+
+    if (isWinner) {
+        row.style.backgroundColor = "#eafaf1";
+        row.style.borderColor = "#27ae60";
+    }
+
+    row.innerHTML = `
+        <span class="history-name">${guessEntity.name}</span>
+        <div class="dna-sim-wrap">
+            <div class="dna-bar-bg">
+                <div class="dna-bar-fill" style="width:${sim.toFixed(0)}%; background:${color};"></div>
+            </div>
+            <span class="dna-pct" style="color:${color};">${isWinner ? "100% 🏆" : sim.toFixed(1) + "%"}</span>
+        </div>
+    `;
+    document.getElementById('guess-history').prepend(row);
+}
+
+function endGame(win, isReview = false) {
+    gameState.isGameOver = true;
+    inputElement.disabled = true;
+    document.getElementById('guess-btn').style.display = 'none';
+    document.getElementById('give-up-btn').style.display = 'none';
+
+    const msg = document.getElementById('message-area');
+    const scopeHtml = gameState.targetCountry.scope
+        ? `<span class="scope-note">Metro Scope: ${gameState.targetCountry.scope}</span>`
+        : '';
+
+    if (win) {
+        msg.innerHTML = (isReview ? `Correct Answer: ${gameState.targetCountry.name}` : `You Won! It was ${gameState.targetCountry.name}`) + scopeHtml;
+        msg.className = "win";
+    } else {
+        msg.innerHTML = (isReview ? `Answer: ${gameState.targetCountry.name}` : `Game Over! It was ${gameState.targetCountry.name}`) + scopeHtml;
+        msg.className = "lose";
+    }
+
+    if (!isReview) {
+        const finalState = {
+            status: win ? 'WON' : 'LOST',
+            lives: gameState.lives,
+            guesses: gameState.guesses,
+            targetIndex: gameState.targetIndex,
+            unlimited: gameState.unlimited,
+            pool: gameState.pool
+        };
+
+        if (gameState.mode === 'daily') {
+            Storage.saveDaily(getISTDateString(), gameState.slot, finalState);
+        } else if (gameState.mode === 'practice') {
+            Storage.clearPractice();
+        }
+    }
+
+    const ctrl = document.getElementById('post-game-controls');
+    ctrl.style.display = 'flex';
+    const btn = document.getElementById('next-action-btn');
+
+    if (gameState.mode === 'practice') {
+        btn.textContent = "Play Another";
+        btn.onclick = startPracticeGame;
+    } else if (gameState.mode === 'daily') {
+        btn.textContent = "Back to Daily Menu";
+        btn.onclick = () => switchTab('daily');
+    } else {
+        btn.textContent = "Back to History";
+        btn.onclick = () => switchTab('history');
+    }
+}
+
+function exitGame() {
+    if (gameState.mode === 'explorer') {
+        switchTab('explorer');
+    } else if (gameState.mode === 'daily') {
+        switchTab('daily');
+    } else {
+        switchTab('practice');
+    }
+}
+
+// --- HISTORY TABLE LOGIC ---
+function renderHistory() {
+    const tbody = document.getElementById('history-table-body');
+    tbody.innerHTML = '';
+    const data = Storage.get().games;
+    const dates = Object.keys(data).sort().reverse();
+
+    if (dates.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px;">No history yet. Play the Daily Challenge!</td></tr>';
+        return;
+    }
+
+    const slotNames = { 1: "#1 (State)", 2: "#2 (City)", 3: "#3 (Combined)" };
+
+    dates.forEach(date => {
+        const dayData = data[date];
+        [1, 2, 3].forEach(slot => {
+            if (!dayData[slot]) return;
+            const game = dayData[slot];
+            if (game.status === 'IN_PROGRESS') return;
+
+            const puzzles = getDailyPuzzles(date);
+            const answerEntity = ENTITIES[puzzles[slot - 1]];
+            if (!answerEntity) return;
+            const answerName = answerEntity.name;
+
+            const tr = document.createElement('tr');
+            const status = game.status === 'WON' ? '✅' : '❌';
+
+            let actionHtml = '';
+            if (game.status === 'WON') {
+                actionHtml = `<span style="color:#27ae60; font-weight:bold;">${answerName}</span>`;
+            } else {
+                actionHtml = `<button class="reveal-btn" onmousedown="this.textContent='${answerName}'" onmouseup="this.textContent='Hold to Reveal'" ontouchstart="this.textContent='${answerName}'" ontouchend="this.textContent='Hold to Reveal'">Hold to Reveal</button>`;
+            }
+
+            tr.innerHTML = `<td>${date}</td><td>${slotNames[slot]}</td><td style="text-align:center;">${status}</td><td>${actionHtml}</td>`;
+
+            tr.addEventListener('click', (e) => {
+                if (e.target.classList.contains('reveal-btn')) return;
+                openHistoryModal(date, slot, game.status === 'WON');
+            });
+            tbody.appendChild(tr);
+        });
+    });
+}
+
+// --- MODAL LOGIC ---
+let currentModalContext = null;
+function openHistoryModal(date, slot, won) {
+    currentModalContext = { date, slot };
+    const modal = document.getElementById('action-modal');
+    document.getElementById('modal-title').textContent = `Daily ${date} (#${slot})`;
+
+    const retryBtn = document.getElementById('modal-retry-btn');
+    const desc = document.getElementById('modal-desc');
+
+    if (won) {
+        desc.textContent = "You won! View your path.";
+        retryBtn.style.display = 'none';
+    } else {
+        desc.textContent = "You missed this one.";
+        retryBtn.style.display = 'block';
+    }
+    modal.style.display = 'flex';
+}
+function closeModal() { document.getElementById('action-modal').style.display = 'none'; }
+document.getElementById('modal-view-btn').onclick = () => { closeModal(); if (currentModalContext) startReviewGame(currentModalContext.date, currentModalContext.slot); };
+document.getElementById('modal-retry-btn').onclick = () => { closeModal(); if (currentModalContext) startRetryGame(currentModalContext.date, currentModalContext.slot); };
+
+// --- DATA FETCHING & PROCESSING ---
+function fetchDataForCountry(entity) {
+    document.getElementById('loader').style.display = 'block';
+    document.getElementById('game-ui').style.display = 'none';
+
+    setTimeout(() => {
+        const data = EXPORTS_DATA[entity.id];
+        if (!data) {
+            document.getElementById('loader').textContent = `Error: Data not found for ${entity.name}`;
+            return;
+        }
+        processData(data);
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('game-ui').style.display = 'block';
+    }, 60);
+}
+
+function processData(countryData) {
+    const totalExports = countryData.meta.total_exports;
+    document.getElementById('total-export-display').textContent = formatTotalGdp(totalExports);
+
+    const sectionMap = {};
+    SECTION_MAPPING.forEach(conf => {
+        const sectionName = SECTIONS_DICT[conf.id] || conf.short;
+        const totalVal = countryData.sections[conf.id.toString()] || 0;
+
+        sectionMap[conf.id] = {
+            id: conf.id,
+            name: sectionName,
+            short: conf.short,
+            color: conf.color,
+            totalValue: totalVal,
+            children: []
+        };
+    });
+
+    const topProducts = countryData.top_products || [];
+    const threshold = totalExports * 0.005; // 0.50% cutoff
+
+    topProducts.forEach(prod => {
+        if (prod.v < threshold) return;
+        const prodName = ITEMS_MAP[prod.id] || ("Item " + prod.id);
+        const secId = Math.floor(parseInt(prod.id, 10) / 100);
+
+        if (sectionMap[secId]) {
+            sectionMap[secId].children.push({
+                name: prodName,
+                value: prod.v,
+                code: prod.id
+            });
+        }
+    });
+
+    const finalTree = [];
+    Object.values(sectionMap).forEach(sec => {
+        if (sec.totalValue <= 0 && sec.children.length === 0) return;
+
+        const childrenSum = sec.children.reduce((acc, c) => acc + c.value, 0);
+        let otherValue = sec.totalValue - childrenSum;
+        if (otherValue < 0) otherValue = 0;
+
+        const children = [...sec.children];
+        if (otherValue > (totalExports * 0.0001)) {
+            children.push({
+                name: "Other " + sec.name,
+                value: otherValue,
+                isOther: true
+            });
+        }
+
+        finalTree.push({
+            id: sec.id,
+            name: sec.name,
+            short: sec.short,
+            value: sec.totalValue,
+            color: sec.color,
+            children: children
+        });
+    });
+
+    generateChart(finalTree, totalExports);
+}
+
+// --- TREEMAP ENGINE ---
+class TreemapLayout {
+    constructor(w, h) { this.w = w; this.h = h; }
+    calculate(data) {
+        const total = data.reduce((s, i) => s + i.value, 0), area = this.w * this.h;
+        if (total <= 0) return [];
+        const items = data.map(i => ({ ...i, area: (i.value / total) * area })).sort((a, b) => b.value - a.value);
+        return this.squarify(items, [], { x: 0, y: 0, w: this.w, h: this.h });
+    }
+    squarify(children, row, cont) {
+        if (!children.length) return this.layoutRow(row, cont);
+        const side = Math.min(cont.w, cont.h), c = children[0];
+        if (this.worst(row, side) >= this.worst([...row, c], side)) return this.squarify(children.slice(1), [...row, c], cont);
+        const laid = this.layoutRow(row, cont);
+        const used = row.reduce((s, x) => s + x.area, 0) / side;
+        const next = cont.w >= cont.h ? { x: cont.x + used, y: cont.y, w: cont.w - used, h: cont.h } : { x: cont.x, y: cont.y + used, w: cont.w, h: cont.h - used };
+        return [...laid, ...this.squarify(children, [], next)];
+    }
+    worst(row, w) {
+        if (!row.length) return Infinity;
+        const s = row.reduce((a, b) => a + b.area, 0), max = row[0].area, min = row[row.length - 1].area;
+        return Math.max((w * w * max) / (s * s), (s * s) / (w * w * min));
+    }
+    layoutRow(row, cont) {
+        const s = row.reduce((a, b) => a + b.area, 0), side = Math.min(cont.w, cont.h), thick = s / side;
+        let off = 0;
+        return row.map(i => {
+            const vertical = cont.w >= cont.h, w = vertical ? thick : i.area / thick, h = vertical ? i.area / thick : thick;
+            const x = vertical ? cont.x : cont.x + off, y = vertical ? cont.y + off : cont.y;
+            off += vertical ? h : w;
+            return { ...i, x, y, w, h };
+        });
+    }
+}
+
+function generateChart(data, total) {
+    const svg = document.getElementById('treemap-svg'), legend = document.getElementById('legend');
+    svg.innerHTML = '';
+    legend.innerHTML = '';
+    activeHighlightId = null;
+
+    const width = 1000, height = window.innerWidth < 768 ? 1150 : 500;
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+    if (!data || data.length === 0) {
+        svg.innerHTML = '<text x="500" y="250" text-anchor="middle">No Data Available</text>';
+        return;
+    }
+
+    new TreemapLayout(width, height).calculate(data).forEach(sec => {
+        const l = document.createElement('div');
+        l.className = 'legend-item';
+        l.style.backgroundColor = sec.color;
+        l.textContent = sec.short;
+        l.title = `${sec.name} (${((sec.value / total) * 100).toFixed(1)}%)`;
+        l.onmouseenter = () => highlight(sec.id);
+        l.onmouseleave = () => { if (activeHighlightId === null) resetHighlight(); };
+        l.onclick = () => {
+            if (activeHighlightId === sec.id) {
+                activeHighlightId = null;
+                resetHighlight();
+            } else {
+                activeHighlightId = sec.id;
+                highlight(sec.id);
+            }
+        };
+        legend.appendChild(l);
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "section-group");
+        g.id = `g-${sec.id}`;
+
+        new TreemapLayout(sec.w, sec.h).calculate(sec.children).forEach(child => {
+            const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+            r.setAttribute("x", sec.x + child.x);
+            r.setAttribute("y", sec.y + child.y);
+            r.setAttribute("width", Math.max(0, child.w));
+            r.setAttribute("height", Math.max(0, child.h));
+            r.setAttribute("fill", sec.color);
+            r.setAttribute("class", "node-rect");
+            if (child.isOther) r.setAttribute("fill-opacity", "0.6");
+            r.onmousemove = (e) => showTooltip(e, child, total, sec.name);
+            r.onmouseleave = hideTooltip;
+            g.appendChild(r);
+
+            if (child.w > 35 && child.h > 20) {
+                const boxW = child.w;
+                const boxH = child.h;
+                const text = child.name;
+                const FLOOR = 10;
+                const MAX_FONT = 38;
+                const CHAR_CONST = 0.55;
+
+                const getFontSizeForWidth = (str, availableWidth) => availableWidth / (str.length * CHAR_CONST);
+                let rendered = false;
+
+                if (text.includes(" ")) {
+                    const firstSpace = text.indexOf(" ");
+                    const w1 = text.substring(0, firstSpace);
+                    const w2 = text.substring(firstSpace + 1);
+
+                    const fsStackW = getFontSizeForWidth(w1, boxW * 0.9);
+                    const fsStackH = boxH / 3.5;
+                    let fsStack = Math.min(fsStackW, fsStackH, MAX_FONT);
+
+                    if (fsStack >= FLOOR) {
+                        const maxChars = Math.floor(((boxW * 0.9) / (fsStack * CHAR_CONST)) + 0.1);
+                        let line2Text = w2;
+                        let validStack = true;
+
+                        if (w2.length > maxChars) {
+                            const avail = Math.max(0, maxChars - 2);
+                            if (avail < 1) validStack = false;
+                            else line2Text = w2.substring(0, avail) + "..";
+                        }
+
+                        if (validStack) {
+                            rendered = true;
+                            const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                            t.setAttribute("x", sec.x + child.x + child.w / 2);
+                            t.setAttribute("y", sec.y + child.y + child.h / 2);
+                            t.setAttribute("text-anchor", "middle");
+                            t.setAttribute("pointer-events", "none");
+                            t.setAttribute("font-size", fsStack);
+
+                            const tspan1 = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+                            tspan1.textContent = w1;
+                            tspan1.setAttribute("x", sec.x + child.x + child.w / 2);
+                            tspan1.setAttribute("dy", "-0.6em");
+                            tspan1.setAttribute("class", "node-text");
+                            t.appendChild(tspan1);
+
+                            const tspan2 = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+                            tspan2.textContent = line2Text;
+                            tspan2.setAttribute("x", sec.x + child.x + child.w / 2);
+                            tspan2.setAttribute("dy", "1.1em");
+                            tspan2.setAttribute("class", "node-text");
+                            t.appendChild(tspan2);
+
+                            const pctSpan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+                            pctSpan.textContent = ((child.value / total) * 100).toFixed(1) + '%';
+                            pctSpan.setAttribute("class", "node-percent");
+                            pctSpan.setAttribute("font-size", fsStack * 0.85);
+                            pctSpan.setAttribute("x", sec.x + child.x + child.w / 2);
+                            pctSpan.setAttribute("dy", "1.2em");
+                            t.appendChild(pctSpan);
+
+                            g.appendChild(t);
+                        }
+                    }
+                }
+
+                if (!rendered) {
+                    const fsSingleW = getFontSizeForWidth(text, boxW * 0.9);
+                    const fsSingleH = boxH * 0.7;
+                    let fsSingle = Math.min(fsSingleW, fsSingleH, MAX_FONT);
+                    if (fsSingle < FLOOR) fsSingle = FLOOR;
+
+                    const maxChars = Math.floor(((boxW * 0.9) / (fsSingle * CHAR_CONST)) + 0.1);
+                    let finalText = "";
+
+                    if (text.length <= maxChars) finalText = text;
+                    else {
+                        const visibleChars = maxChars - 2;
+                        if (visibleChars >= 6) finalText = text.substring(0, visibleChars) + "..";
+                    }
+
+                    if (finalText !== "") {
+                        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                        t.setAttribute("x", sec.x + child.x + child.w / 2);
+                        t.setAttribute("text-anchor", "middle");
+                        t.setAttribute("pointer-events", "none");
+                        t.setAttribute("font-size", fsSingle);
+
+                        const showPercent = boxH > (fsSingle * 2.2);
+
+                        const tspan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+                        tspan.textContent = finalText;
+                        tspan.setAttribute("class", "node-text");
+                        t.appendChild(tspan);
+
+                        if (showPercent) {
+                            t.setAttribute("y", sec.y + child.y + child.h / 2 - (fsSingle * 0.2));
+                            const pctSpan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+                            pctSpan.textContent = ((child.value / total) * 100).toFixed(1) + '%';
+                            pctSpan.setAttribute("class", "node-percent");
+                            pctSpan.setAttribute("font-size", fsSingle * 0.85);
+                            pctSpan.setAttribute("x", sec.x + child.x + child.w / 2);
+                            pctSpan.setAttribute("dy", "1.2em");
+                            t.appendChild(pctSpan);
+                        } else {
+                            t.setAttribute("y", sec.y + child.y + child.h / 2 + (fsSingle * 0.3));
+                        }
+                        g.appendChild(t);
+                    }
+                }
+            }
+        });
+        svg.appendChild(g);
+    });
+}
+
+function highlight(id) {
+    document.querySelectorAll('.section-group').forEach(g => g.style.opacity = '0.12');
+    const target = document.getElementById(`g-${id}`);
+    if (target) target.style.opacity = '1';
+}
+function resetHighlight() {
+    document.querySelectorAll('.section-group').forEach(g => g.style.opacity = '1');
+}
+
+function showTooltip(e, d, t, s) {
+    const tt = document.getElementById('tooltip');
+    const valLine = (showGdpValue || gameState.mode === 'explorer')
+        ? `<div>${formatLeafValue(d.value)}</div>`
+        : '';
+    tt.innerHTML = `<div class="sub">${s}</div><strong>${d.name}</strong>${valLine}<div style="color:#ffd700">${((d.value / t) * 100).toFixed(2)}%</div>`;
+    tt.style.display = 'block';
+    if (window.innerWidth < 768) {
+        tt.className = 'mobile-fixed';
+    } else {
+        tt.className = '';
+        let x = e.clientX + 15, y = e.clientY + 15;
+        if (x + 240 > window.innerWidth) x -= 250;
+        if (y + 100 > window.innerHeight) y -= 110;
+        tt.style.left = x + 'px';
+        tt.style.top = y + 'px';
+    }
+}
+function hideTooltip() { document.getElementById('tooltip').style.display = 'none'; }
+
+// --- EXPLORER MODE (SECRET EASTER EGG: 5 TAPS ON TITLE) ---
+let titleClickCount = 0;
+let titleClickTimer = null;
+document.getElementById('app-title').addEventListener('click', () => {
+    titleClickCount++;
+    if (titleClickCount === 1) {
+        titleClickTimer = setTimeout(() => { titleClickCount = 0; }, 1000);
+    }
+    if (titleClickCount >= 5) {
+        clearTimeout(titleClickTimer);
+        titleClickCount = 0;
+        switchTab('explorer');
+    }
+});
+
+const explorerInput = document.getElementById('explorer-input');
+const explorerSuggestions = document.getElementById('explorer-suggestions-list');
+
+explorerInput.addEventListener('input', function() {
+    const matches = searchEntities(this.value, 'combined');
+    renderSuggestions(matches, explorerSuggestions, (selected) => {
+        explorerInput.value = '';
+        explorerSuggestions.style.display = 'none';
+        launchExplorerChart(selected);
+    });
+});
+document.addEventListener('click', e => {
+    if (e.target !== explorerInput) explorerSuggestions.style.display = 'none';
+});
+
+function launchExplorerChart(entity) {
+    gameState = {
+        mode: 'explorer',
+        pool: 'combined',
+        targetCountry: entity,
+        isGameOver: true,
+        guesses: []
+    };
+
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('game-screen').classList.add('active');
+
+    document.getElementById('controls-area').style.display = 'none';
+    document.getElementById('post-game-controls').style.display = 'none';
+    document.getElementById('guess-history').innerHTML = '';
+    document.getElementById('lives-count').textContent = "∞";
+
+    const scopeHtml = entity.scope ? `<span class="scope-note">Metro Scope: ${entity.scope}</span>` : '';
+    const msg = document.getElementById('message-area');
+    msg.innerHTML = `<span class="review-mode-banner" style="background:#8e44ad;">Explorer Mode: ${entity.name}</span>${scopeHtml}`;
+    msg.className = "";
+
+    fetchDataForCountry(entity);
+}
+</script>
+</body>
+</html>
