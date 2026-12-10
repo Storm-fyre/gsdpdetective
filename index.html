@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GSDP Detective</title>
+    <!-- Mini GSDP Treemap Inline SVG Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffffff'/%3E%3Crect x='2' y='2' width='15' height='18' rx='2' fill='%23E65100'/%3E%3Crect x='2' y='22' width='15' height='8' rx='2' fill='%231B5E20'/%3E%3Crect x='19' y='2' width='11' height='12' rx='2' fill='%2300838F'/%3E%3Crect x='19' y='16' width='11' height='14' rx='2' fill='%236A1B9A'/%3E%3C/svg%3E">
     <style>
         /* --- CSS STYLES --- */
 
@@ -103,14 +105,33 @@
         .mini-toggle-btn:hover { background: #d1d5da; }
         .mini-toggle-btn.active { background: #2c3e50; color: #fff; }
 
-        #legend { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 15px; min-height: 24px; }
+        #legend { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-bottom: 12px; min-height: 24px; }
         .legend-item {
             display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px;
-            border-radius: 4px; font-size: 0.76rem; font-weight: 600; color: #fff;
-            cursor: pointer; user-select: none; transition: transform 0.1s, opacity 0.2s;
+            border-radius: 4px; font-size: 0.74rem; font-weight: 600; line-height: 1.25; color: #fff;
+            white-space: nowrap; border: 1px solid rgba(0,0,0,0.12);
+            cursor: pointer; user-select: none; box-sizing: border-box;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
             box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
-        .legend-item:hover { transform: translateY(-1px); }
+        @media (hover: hover) and (pointer: fine) {
+            .legend-item:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #2c3e50;
+                position: relative;
+                z-index: 2;
+            }
+        }
+        .legend-item:focus-visible,
+        .legend-item.active {
+            transform: translateY(-1px);
+            box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #2c3e50;
+            outline: none;
+            position: relative;
+            z-index: 2;
+        }
 
         #chart-wrapper { position: relative; width: 100%; margin-bottom: 1.5rem; overflow: hidden; border-radius: 4px; }
         #treemap-svg { width: 100%; background: #f0f0f0; display: block; user-select: none; }
@@ -159,6 +180,16 @@
         #back-home-btn { background: #7f8c8d; padding: 8px 16px; font-size: 0.95rem; }
         #give-up-btn { background: #e74c3c; display: none; }
         #give-up-btn:hover { background: #c0392b; }
+        #new-practice-btn { background: #7f8c8d; display: none; }
+        #new-practice-btn:hover { background: #6c7a7b; }
+        #more-info-btn {
+            display: none; padding: 12px 24px; background: #1976D2; color: white;
+            border: none; border-radius: 4px; cursor: pointer; font-weight: bold;
+            font-size: 16px; text-decoration: none; text-align: center;
+            box-sizing: border-box; transition: background 0.2s;
+        }
+        #more-info-btn:hover { background: #1565C0; }
+        .practice-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
 
         /* Guess History List */
         #guess-history { display: flex; flex-direction: column; gap: 8px; max-width: 600px; margin: 20px auto 0 auto; }
@@ -225,11 +256,15 @@
             .gdp-controls-wrap { justify-content: center; }
             .controls { flex-direction: column; }
             .input-wrapper { width: 100%; }
-            button { width: 100%; padding: 14px; }
-            #back-home-btn { width: auto; }
+            button, #more-info-btn { width: 100%; padding: 14px; }
+            #back-home-btn, .mini-toggle-btn { width: auto; padding: 6px 12px; }
             #tooltip.mobile-fixed { top: auto !important; bottom: 20px !important; left: 50% !important; transform: translateX(-50%); width: 90%; max-width: none; text-align: center; }
             .settings-group { max-width: 100%; }
             #flashbang-overlay { font-size: 1.8rem; padding: 20px; box-sizing: border-box; }
+        }
+        @media (max-width: 768px), (pointer: coarse) {
+            #legend { gap: 4px; }
+            .legend-item { padding: 3px 7px; font-size: 0.7rem; }
         }
     </style>
 </head>
@@ -247,47 +282,40 @@
         <div class="subtitle">Guess the Indian State or City from its GDP Breakdown</div>
     </header>
 
-    <!-- Navigation -->
+    <!-- Navigation (Daily Challenge Active by Default) -->
     <div class="nav-tabs">
-        <div class="nav-tab" onclick="switchTab('daily')">Daily Challenge</div>
-        <div class="nav-tab active" onclick="switchTab('practice')">Practice</div>
+        <div class="nav-tab active" onclick="switchTab('daily')">Daily Challenge</div>
+        <div class="nav-tab" onclick="switchTab('practice')">Practice</div>
         <div class="nav-tab" onclick="switchTab('history')">History</div>
     </div>
 
-    <!-- TAB 1: DAILY DASHBOARD -->
-    <div id="tab-daily" class="screen">
+    <!-- TAB 1: DAILY DASHBOARD (Default) -->
+    <div id="tab-daily" class="screen active">
         <div class="daily-dashboard">
-            <div class="daily-header">Daily Puzzles (<span id="daily-date-display">---</span>)</div>
+            <div class="daily-header">Daily Puzzle (<span id="daily-date-display">---</span>)</div>
 
             <div class="daily-slots">
-                <div class="slot-card" id="slot-1" onclick="startDailyGame(1)">
-                    <div class="slot-icon">1️⃣</div>
-                    <div class="slot-mode">State</div>
+                <div class="slot-card" id="slot-1">
+                    <div class="slot-icon">🗺️</div>
+                    <div class="slot-mode">State or City</div>
                     <div class="slot-label">Play</div>
-                </div>
-                <div class="slot-card locked" id="slot-2" onclick="startDailyGame(2)">
-                    <div class="slot-icon">2️⃣</div>
-                    <div class="slot-mode">City</div>
-                    <div class="slot-label">Locked</div>
-                </div>
-                <div class="slot-card locked" id="slot-3" onclick="startDailyGame(3)">
-                    <div class="slot-icon">3️⃣</div>
-                    <div class="slot-mode">Combined</div>
-                    <div class="slot-label">Locked</div>
                 </div>
             </div>
 
-            <div id="countdown-timer">Next Daily Games: --:--:--</div>
+            <div id="countdown-timer">Next Daily Game: --:--:--</div>
         </div>
     </div>
 
     <!-- TAB 2: PRACTICE -->
-    <div id="tab-practice" class="screen active">
+    <div id="tab-practice" class="screen">
         <div style="text-align: center; padding: 20px 10px;">
             <h3>Practice Mode</h3>
             <p style="margin-bottom: 20px; color: #7f8c8d;">Play unlimited games and compare GDP profile similarity.</p>
 
-            <button onclick="startPracticeGame()" style="max-width: 260px; margin-bottom: 15px;">Start / Resume Game</button>
+            <div class="practice-actions">
+                <button id="practice-start-btn" onclick="startPracticeGame()" style="min-width: 220px;">Start Game</button>
+                <button id="new-practice-btn" onclick="startFreshPracticeGame()">New Game</button>
+            </div>
 
             <div class="settings-group">
                 <h4>Select Game Pool</h4>
@@ -326,8 +354,7 @@
                 <thead>
                     <tr>
                         <th>Date</th>
-                        <th>Slot</th>
-                        <th>Result</th>
+                        <th style="text-align: center;">Result</th>
                         <th>Answer</th>
                     </tr>
                 </thead>
@@ -352,7 +379,7 @@
                 </div>
             </div>
 
-            <button onclick="switchTab('practice')" style="margin-top: 30px; background: #7f8c8d;">Close Explorer</button>
+            <button onclick="switchTab('daily')" style="margin-top: 30px; background: #7f8c8d;">Close Explorer</button>
         </div>
     </div>
 
@@ -393,6 +420,7 @@
 
             <div class="controls" id="post-game-controls" style="display: none;">
                 <button id="next-action-btn">CONTINUE</button>
+                <a id="more-info-btn" target="_blank" rel="noopener noreferrer">More Info ↗</a>
             </div>
 
             <div id="guess-history"></div>
@@ -420,6 +448,9 @@ let EXPORTS_DATA = {};
 let ITEMS_MAP = {};
 let SECTIONS_DICT = {};
 let ENTITIES = []; // All 84 loaded entities
+let DAILY_POOL = [];
+let GEMINI_LINKS = {};
+const DAILY_EPOCH_UTC = Date.UTC(2026, 0, 1);
 
 // --- 12 CATEGORY COLORS & SHORT LABELS ---
 const SECTION_MAPPING = [
@@ -443,7 +474,6 @@ const USD_TO_INR_CR = 8500; // $1B = ₹8,500 Cr (₹85/USD)
 let showGdpValue = false; // Default OFF
 let currencyMode = 'USD'; // 'USD' ($B/$M) or 'INR' (₹ Lakh Cr / ₹ Cr)
 let selectedPracticePool = 'state'; // 'state' | 'city' | 'combined'
-let activeHighlightId = null;
 
 // --- UTILITIES ---
 class SeededRNG {
@@ -588,7 +618,7 @@ function getPlayableIndices(pool) {
 }
 
 const Storage = {
-    KEY: 'statle_india_history_v1',
+    KEY: 'statle_india_history_v2',
     get() {
         const d = localStorage.getItem(this.KEY);
         return d ? JSON.parse(d) : { games: {}, practice: null };
@@ -596,15 +626,13 @@ const Storage = {
     save(data) {
         localStorage.setItem(this.KEY, JSON.stringify(data));
     },
-    getDaily(date, slot) {
+    getDaily(date) {
         const data = this.get();
-        if (data.games[date] && data.games[date][slot]) return data.games[date][slot];
-        return null;
+        return data.games[date] || null;
     },
-    saveDaily(date, slot, state) {
+    saveDaily(date, state) {
         const data = this.get();
-        if (!data.games[date]) data.games[date] = {};
-        data.games[date][slot] = state;
+        data.games[date] = state;
         this.save(data);
     },
     getPractice() {
@@ -622,15 +650,32 @@ const Storage = {
     }
 };
 
+function parseGeminiLinks(rawText) {
+    const links = {};
+    if (!rawText) return links;
+    rawText.split(/\r?\n/).forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) return;
+        const eqIdx = trimmed.indexOf('=');
+        if (eqIdx === -1) return;
+        const place = trimmed.slice(0, eqIdx).trim().toLowerCase();
+        const url = trimmed.slice(eqIdx + 1).trim();
+        if (place && /^https?:\/\/\S+$/i.test(url)) {
+            links[place] = url;
+        }
+    });
+    return links;
+}
+
 // --- GAME STATE ---
 let gameState = {
     targetCountry: null,
     targetIndex: -1,
     lives: 5,
     isGameOver: false,
-    mode: 'practice',
-    pool: 'state',
-    slot: null,
+    mode: 'daily',
+    returnTab: 'daily',
+    pool: 'combined',
     guesses: [],
     unlimited: false
 };
@@ -638,15 +683,21 @@ let gameState = {
 // --- INITIALIZATION ---
 async function startApp() {
     try {
-        const [expRes, itemsRes, secRes] = await Promise.all([
+        try { localStorage.removeItem('statle_india_history_v1'); } catch (_) {}
+
+        const [expRes, itemsRes, secRes, linksText] = await Promise.all([
             fetch('data.json'),
             fetch('items.json'),
-            fetch('sections.json')
+            fetch('sections.json'),
+            fetch('gemini_links.txt', { cache: 'no-cache' })
+                .then(r => (r.ok ? r.text() : ''))
+                .catch(() => '')
         ]);
 
         EXPORTS_DATA = await expRes.json();
         ITEMS_MAP = await itemsRes.json();
         SECTIONS_DICT = await secRes.json();
+        GEMINI_LINKS = parseGeminiLinks(linksText);
 
         ENTITIES = Object.values(EXPORTS_DATA)
             .map(d => ({
@@ -658,10 +709,13 @@ async function startApp() {
                 aliases: d.meta.aliases || [],
                 scope: d.meta.scope || ""
             }))
-            .sort((a, b) => b.total_exports - a.total_exports);
+            .sort((a, b) => (b.total_exports - a.total_exports) || a.id.localeCompare(b.id));
+
+        buildDailyPool();
 
         initTabs();
         updateDailyDashboard();
+        updatePracticeButtons();
         renderHistory();
         startCountdown();
 
@@ -682,10 +736,13 @@ startApp();
 
 // --- TAB & POOL LOGIC ---
 function initTabs() {
-    switchTab('practice');
+    switchTab('daily');
 }
 
 function switchTab(tabName) {
+    clearActiveLegend();
+    hideTooltip();
+
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
 
@@ -694,6 +751,7 @@ function switchTab(tabName) {
     if (targetNavTab) targetNavTab.classList.add('active');
 
     if (tabName === 'daily') updateDailyDashboard();
+    if (tabName === 'practice') updatePracticeButtons();
     if (tabName === 'history') renderHistory();
 }
 
@@ -718,73 +776,104 @@ function selectPracticePool(pool) {
     if (saved && saved.pool !== pool) {
         Storage.clearPractice();
     }
+    updatePracticeButtons();
 }
 
-// --- DAILY LOGIC (Slot 1: State, Slot 2: City, Slot 3: Combined) ---
-function getDailySlotPool(slot) {
-    if (slot === 1) return 'state';
-    if (slot === 2) return 'city';
-    return 'combined';
+// --- DAILY LOGIC (UNIFIED ALL-PLAYABLE DETERMINISTIC SHUFFLED DECK) ---
+function buildDailyPool() {
+    DAILY_POOL = getPlayableIndices('combined');
 }
 
-function getDailyPuzzles(dateStr) {
-    const rng = new SeededRNG(dateStr);
-    const statePool = getPlayableIndices('state');
-    const cityPool = getPlayableIndices('city');
-    const combinedPool = getPlayableIndices('combined');
-
-    const idx1 = statePool[Math.floor(rng.next() * statePool.length)];
-    let idx2 = cityPool[Math.floor(rng.next() * cityPool.length)];
-    if (idx2 === idx1 && cityPool.length > 1) {
-        idx2 = cityPool[(cityPool.indexOf(idx2) + 1) % cityPool.length];
+function getRawShuffledDeck(pool, cycle) {
+    const deck = [...pool];
+    const rng = new SeededRNG(`gsdp-daily-deck-v2-cycle-${cycle}`);
+    for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(rng.next() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
     }
-    let idx3 = combinedPool[Math.floor(rng.next() * combinedPool.length)];
-    while ((idx3 === idx1 || idx3 === idx2) && combinedPool.length > 2) {
-        idx3 = combinedPool[Math.floor(rng.next() * combinedPool.length)];
-    }
+    return deck;
+}
 
-    return [idx1, idx2, idx3];
+function getShuffledDeck(pool, cycle) {
+    const deck = getRawShuffledDeck(pool, cycle);
+    // Avoid back-to-back repeat across cycle boundaries
+    if (deck.length > 2) {
+        const prevDeck = getRawShuffledDeck(pool, cycle - 1);
+        if (deck[0] === prevDeck[prevDeck.length - 1]) {
+            const swapIdx = Math.floor(deck.length / 2);
+            [deck[0], deck[swapIdx]] = [deck[swapIdx], deck[0]];
+        }
+    }
+    return deck;
+}
+
+function getDailyPuzzleIndex(dateStr) {
+    if (!DAILY_POOL || DAILY_POOL.length === 0) return 0;
+
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dayNumber = Math.floor((Date.UTC(y, m - 1, d) - DAILY_EPOCH_UTC) / 86400000);
+    const deckSize = DAILY_POOL.length;
+    const cycle = Math.floor(dayNumber / deckSize);
+    const pos = ((dayNumber % deckSize) + deckSize) % deckSize;
+
+    const deck = getShuffledDeck(DAILY_POOL, cycle);
+    return deck[pos];
+}
+
+function resolveEntityIndex(savedGame, fallbackDate = null) {
+    if (savedGame) {
+        if (savedGame.targetId) {
+            const byId = ENTITIES.findIndex(e => e.id === savedGame.targetId);
+            if (byId !== -1) return byId;
+        }
+        if (typeof savedGame.targetIndex === 'number' && ENTITIES[savedGame.targetIndex]) {
+            return savedGame.targetIndex;
+        }
+    }
+    if (fallbackDate) {
+        return getDailyPuzzleIndex(fallbackDate);
+    }
+    return 0;
 }
 
 function updateDailyDashboard() {
     const dateStr = getISTDateString();
     document.getElementById('daily-date-display').textContent = dateStr;
-    const history = Storage.get().games[dateStr] || {};
+    const gameData = Storage.getDaily(dateStr);
 
-    const slots = [1, 2, 3];
-    let locked = false;
+    const el = document.getElementById('slot-1');
+    el.className = 'slot-card';
+    el.onclick = null;
 
-    slots.forEach((s) => {
-        const el = document.getElementById(`slot-${s}`);
-        const gameData = history[s];
-
-        el.className = 'slot-card';
-        el.onclick = null;
-
-        if (gameData && (gameData.status === 'WON' || gameData.status === 'LOST')) {
-            el.classList.add(gameData.status === 'WON' ? 'won' : 'lost');
-            el.querySelector('.slot-label').textContent = gameData.status === 'WON' ? "Won" : "Lost";
-            el.onclick = () => alert("Game Finished. Check History.");
-        } else if (gameData && gameData.status === 'IN_PROGRESS') {
-            el.classList.add('progress');
-            el.querySelector('.slot-label').textContent = "Resume";
-            el.onclick = () => startDailyGame(s);
-            locked = true;
+    if (gameData && (gameData.status === 'WON' || gameData.status === 'LOST')) {
+        el.classList.add(gameData.status === 'WON' ? 'won' : 'lost');
+        el.querySelector('.slot-label').textContent = gameData.status === 'WON' ? "Won" : "Lost";
+        if (gameData.status === 'WON') {
+            el.onclick = () => startReviewGame(dateStr, 'daily');
         } else {
-            if (locked) {
-                el.classList.add('locked');
-                el.querySelector('.slot-label').textContent = "Locked";
-            } else {
-                el.querySelector('.slot-label').textContent = "Play";
-                el.onclick = () => startDailyGame(s);
-                locked = true;
-            }
+            el.onclick = () => openHistoryModal(dateStr, false, 'daily');
         }
-    });
+    } else if (gameData && gameData.status === 'IN_PROGRESS') {
+        el.classList.add('progress');
+        el.querySelector('.slot-label').textContent = "Resume";
+        el.onclick = () => startDailyGame();
+    } else {
+        el.querySelector('.slot-label').textContent = "Play";
+        el.onclick = () => startDailyGame();
+    }
 }
+
+let currentISTDate = getISTDateString();
 
 function startCountdown() {
     setInterval(() => {
+        const latestIST = getISTDateString();
+        if (latestIST !== currentISTDate) {
+            currentISTDate = latestIST;
+            updateDailyDashboard();
+            renderHistory();
+        }
+
         const now = new Date();
         const istString = now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" });
         const istDate = new Date(istString);
@@ -798,22 +887,42 @@ function startCountdown() {
         const s = Math.floor((diff % 60000) / 1000);
 
         document.getElementById('countdown-timer').textContent =
-            `Next Daily Games: ${h}h ${m}m ${s}s`;
+            `Next Daily Game: ${h}h ${m}m ${s}s`;
     }, 1000);
 }
 
 // --- GAME LAUNCHERS ---
+function updatePracticeButtons() {
+    const saved = Storage.getPractice();
+    const startBtn = document.getElementById('practice-start-btn');
+    const newBtn = document.getElementById('new-practice-btn');
+
+    if (saved && saved.status === 'IN_PROGRESS' && saved.pool === selectedPracticePool) {
+        startBtn.textContent = "Resume Game";
+        newBtn.style.display = 'inline-block';
+    } else {
+        startBtn.textContent = "Start Game";
+        newBtn.style.display = 'none';
+    }
+}
+
+function startFreshPracticeGame() {
+    Storage.clearPractice();
+    startPracticeGame();
+}
+
 function startPracticeGame() {
     const saved = Storage.getPractice();
     const unlimitedToggle = document.getElementById('unlimited-toggle').checked;
 
-    if (saved && saved.status === 'IN_PROGRESS' && saved.pool === selectedPracticePool && ENTITIES[saved.targetIndex]) {
+    if (saved && saved.status === 'IN_PROGRESS' && saved.pool === selectedPracticePool) {
         const useUnlimited = saved.unlimited !== undefined ? saved.unlimited : unlimitedToggle;
-        initGame('practice', saved.targetIndex, null, saved.guesses, saved.lives, useUnlimited, saved.pool);
+        const targetIdx = resolveEntityIndex(saved);
+        initGame('practice', targetIdx, saved.guesses, saved.lives, useUnlimited, saved.pool, 'practice');
     } else {
         const validIndices = getPlayableIndices(selectedPracticePool);
         const targetIdx = validIndices[Math.floor(Math.random() * validIndices.length)];
-        initGame('practice', targetIdx, null, [], 5, unlimitedToggle, selectedPracticePool);
+        initGame('practice', targetIdx, [], 5, unlimitedToggle, selectedPracticePool, 'practice');
     }
 }
 
@@ -825,42 +934,52 @@ function giveUpPractice() {
     }
 }
 
-function startDailyGame(slot) {
+function startDailyGame() {
     const dateStr = getISTDateString();
-    const puzzles = getDailyPuzzles(dateStr);
-    const targetIdx = puzzles[slot - 1];
-    const pool = getDailySlotPool(slot);
+    const saved = Storage.getDaily(dateStr);
 
-    const saved = Storage.getDaily(dateStr, slot);
     if (saved && saved.status === 'IN_PROGRESS') {
-        initGame('daily', targetIdx, slot, saved.guesses, saved.lives, false, pool);
+        const targetIdx = resolveEntityIndex(saved, dateStr);
+        initGame('daily', targetIdx, saved.guesses, saved.lives, false, 'combined', 'daily');
     } else {
-        initGame('daily', targetIdx, slot, [], 5, false, pool);
+        const targetIdx = getDailyPuzzleIndex(dateStr);
+        initGame('daily', targetIdx, [], 5, false, 'combined', 'daily');
     }
 }
 
-function startReviewGame(date, slot) {
-    const gameData = Storage.getDaily(date, slot);
+function startReviewGame(date, returnTab = 'history') {
+    const gameData = Storage.getDaily(date);
     if (!gameData) return;
-    const puzzles = getDailyPuzzles(date);
-    const targetIdx = puzzles[slot - 1];
-    initGame('review', targetIdx, slot, gameData.guesses, 0, false, getDailySlotPool(slot));
+    const targetIdx = resolveEntityIndex(gameData, date);
+    const guesses = Array.isArray(gameData.guesses) ? gameData.guesses : [];
+    const savedLives = Number.isFinite(gameData.lives)
+        ? Math.max(0, Math.min(5, Math.trunc(gameData.lives)))
+        : (gameData.status === 'LOST'
+            ? 0
+            : Math.max(0, 5 - guesses.filter(idx => idx !== targetIdx).length));
+    initGame('review', targetIdx, guesses, savedLives, false, gameData.pool || 'combined', returnTab);
 }
 
-function startRetryGame(date, slot) {
-    const puzzles = getDailyPuzzles(date);
-    const targetIdx = puzzles[slot - 1];
-    initGame('retry', targetIdx, null, [], 5, false, getDailySlotPool(slot));
+function startRetryGame(date, returnTab = 'history') {
+    const gameData = Storage.getDaily(date);
+    const targetIdx = resolveEntityIndex(gameData, date);
+    initGame('retry', targetIdx, [], 5, false, (gameData && gameData.pool) || 'combined', returnTab);
 }
 
 // --- CORE GAME LOGIC ---
-function initGame(mode, targetIdx, slot = null, historicalGuesses = [], savedLives = 5, unlimited = false, pool = 'combined') {
+function initGame(mode, targetIdx, historicalGuesses = [], savedLives = 5, unlimited = false, pool = 'combined', returnTab = null) {
+    const resolvedReturnTab = returnTab || (
+        mode === 'daily' ? 'daily' :
+        mode === 'explorer' ? 'explorer' :
+        (mode === 'review' || mode === 'retry') ? 'history' : 'practice'
+    );
+
     gameState = {
         mode: mode,
+        returnTab: resolvedReturnTab,
         pool: pool,
         targetIndex: targetIdx,
         targetCountry: ENTITIES[targetIdx],
-        slot: slot,
         lives: savedLives,
         isGameOver: false,
         guesses: [],
@@ -893,6 +1012,9 @@ function initGame(mode, targetIdx, slot = null, historicalGuesses = [], savedLiv
     input.disabled = false;
     btn.style.display = 'inline-block';
     document.getElementById('post-game-controls').style.display = 'none';
+    const moreInfoBtn = document.getElementById('more-info-btn');
+    moreInfoBtn.style.display = 'none';
+    moreInfoBtn.removeAttribute('href');
 
     giveUpBtn.style.display = mode === 'practice' ? 'inline-block' : 'none';
 
@@ -1107,12 +1229,14 @@ function handleGuess() {
             lives: gameState.lives,
             guesses: gameState.guesses,
             targetIndex: gameState.targetIndex,
+            targetId: gameState.targetCountry.id,
+            targetName: gameState.targetCountry.name,
             unlimited: gameState.unlimited,
             pool: gameState.pool
         };
 
         if (gameState.mode === 'daily') {
-            Storage.saveDaily(getISTDateString(), gameState.slot, stateToSave);
+            Storage.saveDaily(getISTDateString(), stateToSave);
         } else if (gameState.mode === 'practice') {
             Storage.savePractice(stateToSave);
         }
@@ -1169,12 +1293,14 @@ function endGame(win, isReview = false) {
             lives: gameState.lives,
             guesses: gameState.guesses,
             targetIndex: gameState.targetIndex,
+            targetId: gameState.targetCountry.id,
+            targetName: gameState.targetCountry.name,
             unlimited: gameState.unlimited,
             pool: gameState.pool
         };
 
         if (gameState.mode === 'daily') {
-            Storage.saveDaily(getISTDateString(), gameState.slot, finalState);
+            Storage.saveDaily(getISTDateString(), finalState);
         } else if (gameState.mode === 'practice') {
             Storage.clearPractice();
         }
@@ -1187,23 +1313,27 @@ function endGame(win, isReview = false) {
     if (gameState.mode === 'practice') {
         btn.textContent = "Play Another";
         btn.onclick = startPracticeGame;
-    } else if (gameState.mode === 'daily') {
-        btn.textContent = "Back to Daily Menu";
+    } else if (gameState.returnTab === 'daily') {
+        btn.textContent = "Back to Daily";
         btn.onclick = () => switchTab('daily');
     } else {
         btn.textContent = "Back to History";
         btn.onclick = () => switchTab('history');
     }
+
+    const moreInfoBtn = document.getElementById('more-info-btn');
+    const infoUrl = gameState.targetCountry ? GEMINI_LINKS[gameState.targetCountry.name.toLowerCase()] : null;
+    if (infoUrl) {
+        moreInfoBtn.href = infoUrl;
+        moreInfoBtn.style.display = 'inline-block';
+    } else {
+        moreInfoBtn.style.display = 'none';
+        moreInfoBtn.removeAttribute('href');
+    }
 }
 
 function exitGame() {
-    if (gameState.mode === 'explorer') {
-        switchTab('explorer');
-    } else if (gameState.mode === 'daily') {
-        switchTab('daily');
-    } else {
-        switchTab('practice');
-    }
+    switchTab(gameState.returnTab || 'daily');
 }
 
 // --- HISTORY TABLE LOGIC ---
@@ -1213,52 +1343,69 @@ function renderHistory() {
     const data = Storage.get().games;
     const dates = Object.keys(data).sort().reverse();
 
-    if (dates.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px;">No history yet. Play the Daily Challenge!</td></tr>';
-        return;
-    }
-
-    const slotNames = { 1: "#1 (State)", 2: "#2 (City)", 3: "#3 (Combined)" };
+    let renderedRows = 0;
 
     dates.forEach(date => {
-        const dayData = data[date];
-        [1, 2, 3].forEach(slot => {
-            if (!dayData[slot]) return;
-            const game = dayData[slot];
-            if (game.status === 'IN_PROGRESS') return;
+        const game = data[date];
+        if (!game || game.status === 'IN_PROGRESS') return;
 
-            const puzzles = getDailyPuzzles(date);
-            const answerEntity = ENTITIES[puzzles[slot - 1]];
-            if (!answerEntity) return;
-            const answerName = answerEntity.name;
+        const resolvedIdx = resolveEntityIndex(game, date);
+        const answerName = game.targetName || (ENTITIES[resolvedIdx] ? ENTITIES[resolvedIdx].name : "Unknown");
 
-            const tr = document.createElement('tr');
-            const status = game.status === 'WON' ? '✅' : '❌';
+        const tr = document.createElement('tr');
+        const status = game.status === 'WON' ? '✅' : '❌';
 
-            let actionHtml = '';
-            if (game.status === 'WON') {
-                actionHtml = `<span style="color:#27ae60; font-weight:bold;">${answerName}</span>`;
-            } else {
-                actionHtml = `<button class="reveal-btn" onmousedown="this.textContent='${answerName}'" onmouseup="this.textContent='Hold to Reveal'" ontouchstart="this.textContent='${answerName}'" ontouchend="this.textContent='Hold to Reveal'">Hold to Reveal</button>`;
-            }
+        const tdDate = document.createElement('td');
+        tdDate.textContent = date;
 
-            tr.innerHTML = `<td>${date}</td><td>${slotNames[slot]}</td><td style="text-align:center;">${status}</td><td>${actionHtml}</td>`;
+        const tdStatus = document.createElement('td');
+        tdStatus.style.textAlign = 'center';
+        tdStatus.textContent = status;
 
-            tr.addEventListener('click', (e) => {
-                if (e.target.classList.contains('reveal-btn')) return;
-                openHistoryModal(date, slot, game.status === 'WON');
-            });
-            tbody.appendChild(tr);
+        const tdAnswer = document.createElement('td');
+        if (game.status === 'WON') {
+            const span = document.createElement('span');
+            span.style.color = '#27ae60';
+            span.style.fontWeight = 'bold';
+            span.textContent = answerName;
+            tdAnswer.appendChild(span);
+        } else {
+            const btn = document.createElement('button');
+            btn.className = 'reveal-btn';
+            btn.textContent = 'Hold to Reveal';
+            const showAns = () => { btn.textContent = answerName; };
+            const hideAns = () => { btn.textContent = 'Hold to Reveal'; };
+            btn.addEventListener('mousedown', showAns);
+            btn.addEventListener('mouseup', hideAns);
+            btn.addEventListener('mouseleave', hideAns);
+            btn.addEventListener('touchstart', (e) => { e.stopPropagation(); showAns(); }, { passive: true });
+            btn.addEventListener('touchend', hideAns);
+            tdAnswer.appendChild(btn);
+        }
+
+        tr.appendChild(tdDate);
+        tr.appendChild(tdStatus);
+        tr.appendChild(tdAnswer);
+
+        tr.addEventListener('click', (e) => {
+            if (e.target.classList.contains('reveal-btn')) return;
+            openHistoryModal(date, game.status === 'WON', 'history');
         });
+        tbody.appendChild(tr);
+        renderedRows++;
     });
+
+    if (renderedRows === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding:20px;">No history yet. Play the Daily Challenge!</td></tr>';
+    }
 }
 
 // --- MODAL LOGIC ---
 let currentModalContext = null;
-function openHistoryModal(date, slot, won) {
-    currentModalContext = { date, slot };
+function openHistoryModal(date, won, returnTab = 'history') {
+    currentModalContext = { date, returnTab };
     const modal = document.getElementById('action-modal');
-    document.getElementById('modal-title').textContent = `Daily ${date} (#${slot})`;
+    document.getElementById('modal-title').textContent = `Daily ${date}`;
 
     const retryBtn = document.getElementById('modal-retry-btn');
     const desc = document.getElementById('modal-desc');
@@ -1273,8 +1420,8 @@ function openHistoryModal(date, slot, won) {
     modal.style.display = 'flex';
 }
 function closeModal() { document.getElementById('action-modal').style.display = 'none'; }
-document.getElementById('modal-view-btn').onclick = () => { closeModal(); if (currentModalContext) startReviewGame(currentModalContext.date, currentModalContext.slot); };
-document.getElementById('modal-retry-btn').onclick = () => { closeModal(); if (currentModalContext) startRetryGame(currentModalContext.date, currentModalContext.slot); };
+document.getElementById('modal-view-btn').onclick = () => { closeModal(); if (currentModalContext) startReviewGame(currentModalContext.date, currentModalContext.returnTab); };
+document.getElementById('modal-retry-btn').onclick = () => { closeModal(); if (currentModalContext) startRetryGame(currentModalContext.date, currentModalContext.returnTab); };
 
 // --- DATA FETCHING & PROCESSING ---
 function fetchDataForCountry(entity) {
@@ -1395,10 +1542,12 @@ class TreemapLayout {
 }
 
 function generateChart(data, total) {
+    clearActiveLegend();
+    hideTooltip();
+
     const svg = document.getElementById('treemap-svg'), legend = document.getElementById('legend');
     svg.innerHTML = '';
     legend.innerHTML = '';
-    activeHighlightId = null;
 
     const width = 1000, height = window.innerWidth < 768 ? 1150 : 500;
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
@@ -1409,22 +1558,47 @@ function generateChart(data, total) {
     }
 
     new TreemapLayout(width, height).calculate(data).forEach(sec => {
+        const secPct = formatSectionPct(sec.value, total);
         const l = document.createElement('div');
         l.className = 'legend-item';
         l.style.backgroundColor = sec.color;
         l.textContent = sec.short;
-        l.title = `${sec.name} (${((sec.value / total) * 100).toFixed(1)}%)`;
-        l.onmouseenter = () => highlight(sec.id);
-        l.onmouseleave = () => { if (activeHighlightId === null) resetHighlight(); };
-        l.onclick = () => {
-            if (activeHighlightId === sec.id) {
-                activeHighlightId = null;
-                resetHighlight();
-            } else {
-                activeHighlightId = sec.id;
-                highlight(sec.id);
+        l.dataset.sectionId = sec.id;
+        l.setAttribute('role', 'button');
+        l.setAttribute('tabindex', '0');
+        l.setAttribute('aria-pressed', 'false');
+        l.setAttribute('aria-label', `${sec.name} (${secPct})`);
+
+        l.addEventListener('pointerenter', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            legendState.hoveredId = sec.id;
+            highlight(sec.id);
+            hideTooltip();
+        });
+        l.addEventListener('pointerleave', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            if (legendState.hoveredId === sec.id) legendState.hoveredId = null;
+            restoreOrResetLegend();
+        });
+        l.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleLegendSelection(l, sec);
+        });
+        l.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleLegendSelection(l, sec);
             }
-        };
+        });
+        l.addEventListener('focus', () => {
+            if (!l.matches(':focus-visible')) return;
+            highlight(sec.id);
+            hideTooltip();
+        });
+        l.addEventListener('blur', () => {
+            if (legendState.hoveredId !== null) return;
+            restoreOrResetLegend();
+        });
         legend.appendChild(l);
 
         const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -1440,7 +1614,7 @@ function generateChart(data, total) {
             r.setAttribute("fill", sec.color);
             r.setAttribute("class", "node-rect");
             if (child.isOther) r.setAttribute("fill-opacity", "0.6");
-            r.onmousemove = (e) => showTooltip(e, child, total, sec.name);
+            r.onmousemove = (e) => showTooltip(e, child, total, sec.name, secPct);
             r.onmouseleave = hideTooltip;
             g.appendChild(r);
 
@@ -1561,21 +1735,108 @@ function generateChart(data, total) {
     });
 }
 
+const legendState = {
+    activeId: null,
+    activeEl: null,
+    hoveredId: null
+};
+
+function formatSectionPct(value, total) {
+    if (!total || total <= 0) return '0.0%';
+    const pct = (value / total) * 100;
+    if (pct > 0 && pct < 0.1) return '<0.1%';
+    return `${pct.toFixed(1)}%`;
+}
+
 function highlight(id) {
     document.querySelectorAll('.section-group').forEach(g => g.style.opacity = '0.12');
     const target = document.getElementById(`g-${id}`);
     if (target) target.style.opacity = '1';
 }
+
 function resetHighlight() {
     document.querySelectorAll('.section-group').forEach(g => g.style.opacity = '1');
 }
 
-function showTooltip(e, d, t, s) {
+function restoreOrResetLegend() {
+    if (legendState.activeId !== null) {
+        highlight(legendState.activeId);
+    } else {
+        resetHighlight();
+    }
+}
+
+function clearActiveLegend() {
+    if (legendState.activeEl) {
+        legendState.activeEl.classList.remove('active');
+        legendState.activeEl.setAttribute('aria-pressed', 'false');
+    }
+    legendState.activeId = null;
+    legendState.activeEl = null;
+    legendState.hoveredId = null;
+    resetHighlight();
+}
+
+function toggleLegendSelection(el, sec) {
+    if (legendState.activeId === sec.id) {
+        clearActiveLegend();
+        return;
+    }
+
+    if (legendState.activeEl) {
+        legendState.activeEl.classList.remove('active');
+        legendState.activeEl.setAttribute('aria-pressed', 'false');
+    }
+
+    legendState.activeId = sec.id;
+    legendState.activeEl = el;
+    el.classList.add('active');
+    el.setAttribute('aria-pressed', 'true');
+    highlight(sec.id);
+    hideTooltip();
+}
+
+// Dismiss active legend selection on outside tap/click (ignoring scroll drags) or Escape
+let outsideLegendPointerStart = null;
+document.addEventListener('pointerdown', (e) => {
+    if (legendState.activeId === null) {
+        outsideLegendPointerStart = null;
+        return;
+    }
+    if (e.target.closest('.legend-item')) {
+        outsideLegendPointerStart = null;
+        return;
+    }
+    outsideLegendPointerStart = { x: e.clientX, y: e.clientY };
+});
+
+document.addEventListener('pointerup', (e) => {
+    if (!outsideLegendPointerStart) return;
+    const dx = e.clientX - outsideLegendPointerStart.x;
+    const dy = e.clientY - outsideLegendPointerStart.y;
+    outsideLegendPointerStart = null;
+    if (Math.hypot(dx, dy) < 10 && legendState.activeId !== null) {
+        clearActiveLegend();
+    }
+});
+
+document.addEventListener('pointercancel', () => {
+    outsideLegendPointerStart = null;
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && legendState.activeId !== null) {
+        clearActiveLegend();
+    }
+});
+
+function showTooltip(e, d, t, s, secPct) {
     const tt = document.getElementById('tooltip');
+    const secPctHtml = secPct ? ` <span style="color:#ffd700">(${secPct})</span>` : '';
     const valLine = (showGdpValue || gameState.mode === 'explorer')
         ? `<div>${formatLeafValue(d.value)}</div>`
         : '';
-    tt.innerHTML = `<div class="sub">${s}</div><strong>${d.name}</strong>${valLine}<div style="color:#ffd700">${((d.value / t) * 100).toFixed(2)}%</div>`;
+    tt.innerHTML = `<div class="sub">${s}${secPctHtml}</div><strong>${d.name}</strong>${valLine}<div style="color:#ffd700">${((d.value / t) * 100).toFixed(2)}%</div>`;
     tt.style.display = 'block';
     if (window.innerWidth < 768) {
         tt.className = 'mobile-fixed';
@@ -1623,6 +1884,7 @@ document.addEventListener('click', e => {
 function launchExplorerChart(entity) {
     gameState = {
         mode: 'explorer',
+        returnTab: 'explorer',
         pool: 'combined',
         targetCountry: entity,
         isGameOver: true,
@@ -1634,6 +1896,9 @@ function launchExplorerChart(entity) {
 
     document.getElementById('controls-area').style.display = 'none';
     document.getElementById('post-game-controls').style.display = 'none';
+    const moreInfoBtn = document.getElementById('more-info-btn');
+    moreInfoBtn.style.display = 'none';
+    moreInfoBtn.removeAttribute('href');
     document.getElementById('guess-history').innerHTML = '';
     document.getElementById('lives-count').textContent = "∞";
 
