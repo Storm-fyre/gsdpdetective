@@ -1412,8 +1412,11 @@ async function renderChartSnapshotPngBlob() {
     const svgDrawW = innerW;
     const svgDrawH = Math.round((svgDrawW * vbH) / vbW);
 
+    const titleText = gameState.targetCountry ? gameState.targetCountry.name.trim() : '';
     const rawHeader = totalEl ? totalEl.textContent.trim() : '';
-    const headerText = rawHeader && rawHeader !== 'Total GDP: Hidden' ? rawHeader : '';
+    const totalText = rawHeader && rawHeader !== 'Total GDP: Hidden' ? rawHeader : '';
+    const scopeText = (gameState.targetCountry && gameState.targetCountry.scope) ? `Metro Scope: ${gameState.targetCountry.scope}` : '';
+    const subText = [totalText, scopeText].filter(Boolean).join('  \u00B7  ');
     const legendItems = legendEl ? Array.from(legendEl.querySelectorAll('.legend-item')) : [];
 
     const measureCanvas = document.createElement('canvas');
@@ -1451,7 +1454,7 @@ async function renderChartSnapshotPngBlob() {
         pillRows.push({ items: currentRow, width: currentRowW });
     }
 
-    const headerH = headerText ? 34 : 0;
+    const headerH = (titleText ? 28 : 0) + (subText ? 22 : 0) + ((titleText || subText) ? 10 : 0);
     const legendH = pillRows.length > 0 ? pillRows.length * pillH + (pillRows.length - 1) * pillGapY + 14 : 0;
     const canvasH = pad + headerH + legendH + svgDrawH + pad;
 
@@ -1464,13 +1467,24 @@ async function renderChartSnapshotPngBlob() {
     ctx.fillRect(0, 0, canvasW, canvasH);
 
     let y = pad;
-    if (headerText) {
-        ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    if (titleText) {
+        ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         ctx.fillStyle = '#2c3e50';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(headerText, canvasW / 2, y + 12);
-        y += headerH;
+        ctx.fillText(titleText, canvasW / 2, y + 12);
+        y += 28;
+    }
+    if (subText) {
+        ctx.font = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillStyle = '#555555';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(subText, canvasW / 2, y + 9);
+        y += 22;
+    }
+    if (titleText || subText) {
+        y += 10;
     }
 
     if (pillRows.length > 0) {
