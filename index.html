@@ -276,7 +276,8 @@
             gap: 12px 16px;
         }
         .toggle-item { display: flex; align-items: center; gap: 10px; }
-        .toggle-item.sub-toggle { grid-column: 1 / -1; padding: 6px 0 0 8px; border-top: 1px dashed #e1e4e8; transition: opacity 0.2s; }
+        .toggle-item.full-span { grid-column: 1 / -1; padding-bottom: 10px; border-bottom: 1px dashed #e1e4e8; }
+        .toggle-item.sub-inline { transition: opacity 0.2s; }
         .toggle-item.disabled { opacity: 0.45; }
         .toggle-item.disabled input, .toggle-item.disabled .slider, .toggle-item.disabled .switch-label { cursor: not-allowed; }
 
@@ -323,6 +324,7 @@
             #tooltip.mobile-fixed { top: auto !important; bottom: 20px !important; left: 50% !important; transform: translateX(-50%); width: 90%; max-width: none; text-align: center; }
             .settings-group, .life-mode-row, .drawer-toggle-wrap, .daily-customize-panel { max-width: 100%; }
             .toggles-grid { grid-template-columns: 1fr; }
+            .toggle-item.sub-inline { padding-left: 8px; }
             #flashbang-overlay { font-size: 1.8rem; padding: 20px; box-sizing: border-box; }
         }
         @media (max-width: 768px), (pointer: coarse) {
@@ -370,30 +372,30 @@
             <div id="daily-customize-panel" class="daily-customize-panel">
                 <div class="difficulty-banner">
                     <div class="difficulty-stars-row">
-                        Difficulty: <span id="daily-settings-stars" class="stars-display" data-stars-display>★☆☆☆☆</span>
-                        <span id="daily-settings-star-count" class="stars-count" data-stars-count>(1/5)</span>
+                        Difficulty: <span id="daily-settings-stars" class="stars-display" data-stars-display>★★★☆☆</span>
+                        <span id="daily-settings-star-count" class="stars-count" data-stars-count>(3/5)</span>
                     </div>
-                    <div id="daily-settings-star-desc" class="difficulty-desc" data-stars-desc>Similarity + GDP Size</div>
+                    <div id="daily-settings-star-desc" class="difficulty-desc" data-stars-desc>Economy Match % only</div>
                 </div>
 
                 <div class="toggles-grid">
-                    <div class="toggle-item">
+                    <div class="toggle-item full-span">
                         <label class="switch">
                             <input type="checkbox" id="daily-similarity-hints-toggle" data-hint-key="similarityHints" checked>
                             <span class="slider"></span>
                         </label>
-                        <label for="daily-similarity-hints-toggle" class="switch-label" style="color: #2980b9;">Similarity Hints</label>
+                        <label for="daily-similarity-hints-toggle" class="switch-label" style="color: #2980b9;">Show Economy Match %</label>
                     </div>
                     <div class="toggle-item">
                         <label class="switch">
-                            <input type="checkbox" id="daily-size-hints-toggle" data-hint-key="sizeHints" checked>
+                            <input type="checkbox" id="daily-size-hints-toggle" data-hint-key="sizeHints">
                             <span class="slider"></span>
                         </label>
-                        <label for="daily-size-hints-toggle" class="switch-label" style="color: #8e44ad;">Show GDP Size</label>
+                        <label for="daily-size-hints-toggle" class="switch-label" style="color: #8e44ad;">Show Total GDP</label>
                     </div>
-                    <div class="toggle-item sub-toggle disabled" id="daily-size-after-3-row" data-size-after-3-row>
+                    <div class="toggle-item sub-inline" id="daily-size-after-3-row" data-size-after-3-row>
                         <label class="switch">
-                            <input type="checkbox" id="daily-size-after-3-toggle" data-hint-key="sizeAfter3" disabled>
+                            <input type="checkbox" id="daily-size-after-3-toggle" data-hint-key="sizeAfter3">
                             <span class="slider"></span>
                         </label>
                         <label for="daily-size-after-3-toggle" class="switch-label" style="color: #d35400;">Reveal after 3 guesses</label>
@@ -409,7 +411,7 @@
     <div id="tab-unlimited" class="screen">
         <div style="text-align: center; padding: 20px 10px;">
             <h3>Unlimited Mode</h3>
-            <p style="margin-bottom: 20px; color: #7f8c8d;">Play unlimited games, compare GDP DNA similarity, and customize hints or place pools.</p>
+            <p style="margin-bottom: 20px; color: #7f8c8d;">Play unlimited games, compare economy match %, and customize hints or place pools.</p>
 
             <div class="practice-actions">
                 <button id="practice-start-btn" onclick="startPracticeGame()" style="min-width: 220px;">Start Game</button>
@@ -430,30 +432,30 @@
                 <h4>Difficulty &amp; Hints</h4>
                 <div class="difficulty-banner">
                     <div class="difficulty-stars-row">
-                        Difficulty: <span id="settings-stars" class="stars-display" data-stars-display>★☆☆☆☆</span>
-                        <span id="settings-star-count" class="stars-count" data-stars-count>(1/5)</span>
+                        Difficulty: <span id="settings-stars" class="stars-display" data-stars-display>★★★☆☆</span>
+                        <span id="settings-star-count" class="stars-count" data-stars-count>(3/5)</span>
                     </div>
-                    <div id="settings-star-desc" class="difficulty-desc" data-stars-desc>Similarity + GDP Size</div>
+                    <div id="settings-star-desc" class="difficulty-desc" data-stars-desc>Economy Match % only</div>
                 </div>
 
                 <div class="toggles-grid">
-                    <div class="toggle-item">
+                    <div class="toggle-item full-span">
                         <label class="switch">
                             <input type="checkbox" id="similarity-hints-toggle" data-hint-key="similarityHints" checked>
                             <span class="slider"></span>
                         </label>
-                        <label for="similarity-hints-toggle" class="switch-label" style="color: #2980b9;">Similarity Hints</label>
+                        <label for="similarity-hints-toggle" class="switch-label" style="color: #2980b9;">Show Economy Match %</label>
                     </div>
                     <div class="toggle-item">
                         <label class="switch">
-                            <input type="checkbox" id="size-hints-toggle" data-hint-key="sizeHints" checked>
+                            <input type="checkbox" id="size-hints-toggle" data-hint-key="sizeHints">
                             <span class="slider"></span>
                         </label>
-                        <label for="size-hints-toggle" class="switch-label" style="color: #8e44ad;">Show GDP Size</label>
+                        <label for="size-hints-toggle" class="switch-label" style="color: #8e44ad;">Show Total GDP</label>
                     </div>
-                    <div class="toggle-item sub-toggle disabled" id="size-after-3-row" data-size-after-3-row>
+                    <div class="toggle-item sub-inline" id="size-after-3-row" data-size-after-3-row>
                         <label class="switch">
-                            <input type="checkbox" id="size-after-3-toggle" data-hint-key="sizeAfter3" disabled>
+                            <input type="checkbox" id="size-after-3-toggle" data-hint-key="sizeAfter3">
                             <span class="slider"></span>
                         </label>
                         <label for="size-after-3-toggle" class="switch-label" style="color: #d35400;">Reveal after 3 guesses</label>
@@ -641,7 +643,7 @@ function getISTDateString() {
 
 function isGdpVisible() {
     if (gameState.mode === 'explorer') return explorerShowGdp;
-    if (gameState.sizeHints !== false) return true;
+    if (gameState.sizeHints === true) return true;
     if (gameState.isGameOver) return true;
     if (gameState.sizeAfter3 && gameState.guesses.length >= 3) return true;
     return false;
@@ -815,7 +817,7 @@ const Storage = {
         const s = this.get().hintSettings || {};
         return {
             similarityHints: s.similarityHints !== false,
-            sizeHints: s.sizeHints !== false,
+            sizeHints: s.sizeHints === true,
             sizeAfter3: !!s.sizeAfter3
         };
     },
@@ -823,7 +825,7 @@ const Storage = {
         const data = this.get();
         data.hintSettings = {
             similarityHints: settings.similarityHints !== false,
-            sizeHints: settings.sizeHints !== false,
+            sizeHints: settings.sizeHints === true,
             sizeAfter3: !!settings.sizeAfter3
         };
         this.save(data);
@@ -832,7 +834,7 @@ const Storage = {
 
 function computeDifficultyStars(opts = {}) {
     const similarity = opts.similarityHints !== false;
-    const size = opts.sizeHints !== false;
+    const size = opts.sizeHints === true;
     const sizeAfter3 = !!opts.sizeAfter3;
     let stars = 1;
     if (!similarity) stars += 2;
@@ -847,13 +849,13 @@ function formatStars(stars) {
 
 function getHintSummaryText(opts = {}) {
     const similarity = opts.similarityHints !== false;
-    const size = opts.sizeHints !== false;
+    const size = opts.sizeHints === true;
     const sizeAfter3 = !!opts.sizeAfter3;
     const parts = [];
-    if (similarity) parts.push('Similarity');
-    if (size) parts.push('GDP Size');
-    else if (sizeAfter3) parts.push('GDP after 3 guesses');
-    return parts.length > 0 ? parts.join(' + ') : 'No hints at all';
+    if (similarity) parts.push('Economy Match %');
+    if (size) parts.push('Total GDP');
+    else if (sizeAfter3) parts.push('Total GDP after 3 guesses');
+    return parts.length > 0 ? `${parts.join(' + ')}${parts.length === 1 ? ' only' : ''}` : 'No hints at all';
 }
 
 function parseGeminiLinks(rawText) {
@@ -885,9 +887,9 @@ let gameState = {
     guesses: [],
     unlimited: false,
     similarityHints: true,
-    sizeHints: true,
+    sizeHints: false,
     sizeAfter3: false,
-    stars: 1
+    stars: 3
 };
 
 // --- INITIALIZATION ---
@@ -1274,7 +1276,7 @@ function startDailyGame() {
         const targetIdx = resolveEntityIndex(saved, dateStr);
         const lockedHints = {
             similarityHints: saved.similarityHints !== false,
-            sizeHints: saved.sizeHints !== false,
+            sizeHints: saved.sizeHints === true,
             sizeAfter3: !!saved.sizeAfter3
         };
         initGame('daily', targetIdx, saved.guesses, saved.lives, false, 'combined', 'daily', lockedHints);
@@ -1297,7 +1299,7 @@ function startReviewGame(date, returnTab = 'history') {
             : Math.max(0, 5 - guesses.filter(idx => idx !== targetIdx).length));
     const reviewHints = {
         similarityHints: gameData.similarityHints !== false,
-        sizeHints: gameData.sizeHints !== false,
+        sizeHints: gameData.sizeHints === true,
         sizeAfter3: !!gameData.sizeAfter3
     };
     initGame('review', targetIdx, guesses, savedLives, false, gameData.pool || 'combined', returnTab, reviewHints);
@@ -1321,12 +1323,12 @@ function initGame(mode, targetIdx, historicalGuesses = [], savedLives = 5, unlim
     const normalizedHints = typeof hintOptions === 'object' && hintOptions !== null
         ? {
             similarityHints: hintOptions.similarityHints !== false,
-            sizeHints: hintOptions.sizeHints !== false,
+            sizeHints: hintOptions.sizeHints === true,
             sizeAfter3: !!hintOptions.sizeAfter3
         }
         : {
             similarityHints: hintOptions !== false,
-            sizeHints: true,
+            sizeHints: false,
             sizeAfter3: false
         };
 
