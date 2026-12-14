@@ -45,7 +45,7 @@
         /* --- DAILY DASHBOARD --- */
         .daily-dashboard { text-align: center; padding: 20px; }
         .daily-header { font-size: 1.2rem; margin-bottom: 20px; color: #2c3e50; }
-        .daily-slots { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 30px; }
+        .daily-slots { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 16px; }
         .slot-card {
             width: 115px; height: 130px; border: 2px solid #e1e4e8; border-radius: 8px;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -60,6 +60,25 @@
         .slot-icon { font-size: 1.8rem; margin-bottom: 6px; }
         .slot-mode { font-size: 0.75rem; color: #7f8c8d; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; font-weight: 600; }
         .slot-label { font-size: 0.9rem; font-weight: bold; color: #555; }
+
+        .daily-diff-status { font-size: 0.92rem; color: #2c3e50; margin-bottom: 12px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; }
+        .daily-diff-link {
+            color: #2980b9; font-weight: 600; cursor: pointer; text-decoration: none;
+            background: #eef6fc; border: 1px solid #cce3f6; border-radius: 4px;
+            padding: 3px 10px; font-size: 0.85rem; line-height: 1.3;
+        }
+        .daily-diff-link:hover { background: #dceefa; color: #1f6391; }
+        .daily-customize-panel {
+            display: none; max-width: 460px; margin: 0 auto 14px auto; text-align: left;
+            background: #f8f9fa; padding: 14px 18px; border-radius: 8px; border: 1px solid #e1e4e8; box-sizing: border-box;
+        }
+        .daily-customize-panel.open { display: block; }
+        .stars-display { color: #f39c12; letter-spacing: 1px; font-weight: bold; }
+        .game-stars-badge {
+            display: inline-block; margin-right: 10px; padding: 2px 8px;
+            background: #fef9e7; border: 1px solid #f7dc6f; border-radius: 4px;
+            font-size: 0.95rem; color: #d68910; letter-spacing: 1px; vertical-align: middle;
+        }
 
         #countdown-timer { font-family: monospace; font-size: 1.1rem; color: #e67e22; margin-top: 20px; }
 
@@ -199,6 +218,7 @@
             border-radius: 6px; font-size: 0.95rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05);
         }
         .history-name { font-weight: bold; color: #2c3e50; text-align: left; flex: 1; }
+        .history-dir { font-size: 1.2rem; width: 30px; text-align: center; }
         .dna-sim-wrap { display: flex; align-items: center; gap: 10px; min-width: 145px; justify-content: flex-end; }
         .dna-bar-bg { width: 70px; height: 8px; background: #ecf0f1; border-radius: 4px; overflow: hidden; }
         .dna-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
@@ -218,11 +238,49 @@
 
         #loader { text-align: center; display: none; margin: 40px; font-size: 1.2rem; color: #2c3e50; }
 
-        /* --- PRACTICE SETTINGS & MODE PILLS --- */
-        .settings-group { max-width: 390px; margin: 20px auto; text-align: left; background: #f8f9fa; padding: 18px 20px; border-radius: 8px; border: 1px solid #e1e4e8; }
-        .settings-group h4 { margin: 0 0 12px 0; color: #2c3e50; text-align: center; font-size: 1rem; }
+        /* --- UNLIMITED SETTINGS, DRAWER & MODE PILLS --- */
+        .life-mode-row {
+            max-width: 460px; margin: 0 auto 12px auto;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            background: #fff8f0; padding: 10px 16px; border-radius: 8px; border: 1px solid #f5cba7; box-sizing: border-box;
+        }
+        .drawer-toggle-wrap { max-width: 460px; margin: 0 auto 12px auto; text-align: left; }
+        .customize-drawer-btn {
+            width: 100%; display: flex; justify-content: space-between; align-items: center;
+            background: #f8f9fa; color: #2c3e50; border: 1px solid #e1e4e8; border-radius: 8px;
+            padding: 10px 16px; font-size: 0.92rem; font-weight: bold; cursor: pointer;
+        }
+        .customize-drawer-btn:hover { background: #eef2f5; }
+        .drawer-meta { font-weight: 600; font-size: 0.82rem; color: #5d6d7e; margin-left: 8px; }
+        .collapsible-drawer {
+            display: none; background: #f8f9fa; border: 1px solid #e1e4e8; border-top: none;
+            border-radius: 0 0 8px 8px; padding: 14px 18px; margin-top: -4px;
+        }
+        .collapsible-drawer.open { display: block; }
+        .collapsible-drawer h4 { margin: 0 0 12px 0; color: #2c3e50; text-align: center; font-size: 1rem; }
 
-        .mode-selector { display: flex; gap: 8px; margin-bottom: 18px; }
+        .settings-group { max-width: 460px; margin: 0 auto 20px auto; text-align: left; background: #f8f9fa; padding: 15px 20px; border-radius: 8px; border: 1px solid #e1e4e8; box-sizing: border-box; }
+        .settings-group h4 { margin: 0 0 12px 0; color: #2c3e50; text-align: center; font-size: 1.05rem; }
+
+        .difficulty-banner {
+            background: #fff; border: 1px solid #e1e4e8; border-radius: 6px;
+            padding: 10px 12px; margin-bottom: 14px; text-align: center;
+        }
+        .difficulty-stars-row { font-weight: bold; color: #2c3e50; font-size: 1.02rem; }
+        .difficulty-stars-row .stars-display { font-size: 1.15rem; margin: 0 4px; }
+        .stars-count { font-size: 0.85rem; color: #7f8c8d; font-weight: 600; }
+        .difficulty-desc { font-size: 0.82rem; color: #5d6d7e; margin-top: 4px; }
+
+        .toggles-grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px 16px;
+        }
+        .toggle-item { display: flex; align-items: center; gap: 10px; }
+        .toggle-item.sub-toggle { grid-column: 1 / -1; padding: 6px 0 0 8px; border-top: 1px dashed #e1e4e8; transition: opacity 0.2s; }
+        .toggle-item.disabled { opacity: 0.45; }
+        .toggle-item.disabled input, .toggle-item.disabled .slider, .toggle-item.disabled .switch-label { cursor: not-allowed; }
+
+        .mode-selector { display: flex; gap: 8px; margin-bottom: 10px; }
         .mode-pill {
             flex: 1; text-align: center; padding: 10px 6px; border-radius: 6px;
             border: 2px solid #e1e4e8; background: #fff; color: #2c3e50;
@@ -234,10 +292,9 @@
 
         #pool-note {
             display: none; text-align: center; font-size: 0.8rem; color: #7f8c8d;
-            margin: -6px 0 14px 0; line-height: 1.35;
+            margin: 6px 0 0 0; line-height: 1.35;
         }
 
-        .switch-row { display: flex; align-items: center; justify-content: center; gap: 12px; padding-top: 12px; border-top: 1px solid #e1e4e8; }
         .switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #bdc3c7; transition: .3s; border-radius: 30px; }
@@ -245,6 +302,9 @@
         input:checked + .slider { background-color: #2c3e50; }
         input:checked + .slider:before { transform: translateX(18px); }
         #unlimited-toggle:checked + .slider { background-color: #e67e22; }
+        input[data-hint-key="similarityHints"]:checked + .slider { background-color: #2980b9; }
+        input[data-hint-key="sizeHints"]:checked + .slider { background-color: #8e44ad; }
+        input[data-hint-key="sizeAfter3"]:checked + .slider { background-color: #d35400; }
         .switch-label { color: #2c3e50; font-weight: bold; cursor: pointer; user-select: none; font-size: 0.95rem; }
 
         /* Mobile */
@@ -257,9 +317,12 @@
             .controls { flex-direction: column; }
             .input-wrapper { width: 100%; }
             button, #more-info-btn { width: 100%; padding: 14px; }
+            .daily-diff-link { width: auto; padding: 3px 10px; }
+            .customize-drawer-btn { padding: 10px 16px; }
             #back-home-btn, .mini-toggle-btn { width: auto; padding: 6px 12px; }
             #tooltip.mobile-fixed { top: auto !important; bottom: 20px !important; left: 50% !important; transform: translateX(-50%); width: 90%; max-width: none; text-align: center; }
-            .settings-group { max-width: 100%; }
+            .settings-group, .life-mode-row, .drawer-toggle-wrap, .daily-customize-panel { max-width: 100%; }
+            .toggles-grid { grid-template-columns: 1fr; }
             #flashbang-overlay { font-size: 1.8rem; padding: 20px; box-sizing: border-box; }
         }
         @media (max-width: 768px), (pointer: coarse) {
@@ -282,14 +345,14 @@
         <div class="subtitle">Guess the Indian State or City from its GDP Breakdown</div>
     </header>
 
-    <!-- Navigation (Daily Challenge Active by Default) -->
+    <!-- Navigation -->
     <div class="nav-tabs">
         <div class="nav-tab active" onclick="switchTab('daily')">Daily Challenge</div>
-        <div class="nav-tab" onclick="switchTab('practice')">Practice</div>
+        <div class="nav-tab" onclick="switchTab('unlimited')">Unlimited</div>
         <div class="nav-tab" onclick="switchTab('history')">History</div>
     </div>
 
-    <!-- TAB 1: DAILY DASHBOARD (Default) -->
+    <!-- TAB 1: DAILY DASHBOARD -->
     <div id="tab-daily" class="screen active">
         <div class="daily-dashboard">
             <div class="daily-header">Daily Puzzle (<span id="daily-date-display">---</span>)</div>
@@ -302,46 +365,126 @@
                 </div>
             </div>
 
+            <div id="daily-diff-status" class="daily-diff-status"></div>
+
+            <div id="daily-customize-panel" class="daily-customize-panel">
+                <div class="difficulty-banner">
+                    <div class="difficulty-stars-row">
+                        Difficulty: <span id="daily-settings-stars" class="stars-display" data-stars-display>★☆☆☆☆</span>
+                        <span id="daily-settings-star-count" class="stars-count" data-stars-count>(1/5)</span>
+                    </div>
+                    <div id="daily-settings-star-desc" class="difficulty-desc" data-stars-desc>Similarity + GDP Size</div>
+                </div>
+
+                <div class="toggles-grid">
+                    <div class="toggle-item">
+                        <label class="switch">
+                            <input type="checkbox" id="daily-similarity-hints-toggle" data-hint-key="similarityHints" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <label for="daily-similarity-hints-toggle" class="switch-label" style="color: #2980b9;">Similarity Hints</label>
+                    </div>
+                    <div class="toggle-item">
+                        <label class="switch">
+                            <input type="checkbox" id="daily-size-hints-toggle" data-hint-key="sizeHints" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <label for="daily-size-hints-toggle" class="switch-label" style="color: #8e44ad;">Show GDP Size</label>
+                    </div>
+                    <div class="toggle-item sub-toggle disabled" id="daily-size-after-3-row" data-size-after-3-row>
+                        <label class="switch">
+                            <input type="checkbox" id="daily-size-after-3-toggle" data-hint-key="sizeAfter3" disabled>
+                            <span class="slider"></span>
+                        </label>
+                        <label for="daily-size-after-3-toggle" class="switch-label" style="color: #d35400;">Reveal after 3 guesses</label>
+                    </div>
+                </div>
+            </div>
+
             <div id="countdown-timer">Next Daily Game: --:--:--</div>
         </div>
     </div>
 
-    <!-- TAB 2: PRACTICE -->
-    <div id="tab-practice" class="screen">
+    <!-- TAB 2: UNLIMITED -->
+    <div id="tab-unlimited" class="screen">
         <div style="text-align: center; padding: 20px 10px;">
-            <h3>Practice Mode</h3>
-            <p style="margin-bottom: 20px; color: #7f8c8d;">Play unlimited games and compare GDP profile similarity.</p>
+            <h3>Unlimited Mode</h3>
+            <p style="margin-bottom: 20px; color: #7f8c8d;">Play unlimited games, compare GDP DNA similarity, and customize hints or place pools.</p>
 
             <div class="practice-actions">
                 <button id="practice-start-btn" onclick="startPracticeGame()" style="min-width: 220px;">Start Game</button>
                 <button id="new-practice-btn" onclick="startFreshPracticeGame()">New Game</button>
             </div>
 
+            <!-- Standalone Life Mode Toggle (Unlimited only) -->
+            <div class="life-mode-row">
+                <label class="switch">
+                    <input type="checkbox" id="unlimited-toggle">
+                    <span class="slider"></span>
+                </label>
+                <label for="unlimited-toggle" class="switch-label" style="color: #e67e22;">Infinite Lives</label>
+            </div>
+
+            <!-- Difficulty & Hint Settings (Shared with Daily) -->
             <div class="settings-group">
-                <h4>Select Game Pool</h4>
-                <div class="mode-selector">
-                    <div class="mode-pill active" id="pool-state" onclick="selectPracticePool('state')">
-                        States
-                        <small>36 States/UTs</small>
+                <h4>Difficulty &amp; Hints</h4>
+                <div class="difficulty-banner">
+                    <div class="difficulty-stars-row">
+                        Difficulty: <span id="settings-stars" class="stars-display" data-stars-display>★☆☆☆☆</span>
+                        <span id="settings-star-count" class="stars-count" data-stars-count>(1/5)</span>
                     </div>
-                    <div class="mode-pill" id="pool-city" onclick="selectPracticePool('city')">
-                        Cities
-                        <small>Top 30 Cities</small>
-                    </div>
-                    <div class="mode-pill" id="pool-combined" onclick="selectPracticePool('combined')">
-                        Combined
-                        <small>States + Cities</small>
-                    </div>
+                    <div id="settings-star-desc" class="difficulty-desc" data-stars-desc>Similarity + GDP Size</div>
                 </div>
 
-                <div id="pool-note"></div>
+                <div class="toggles-grid">
+                    <div class="toggle-item">
+                        <label class="switch">
+                            <input type="checkbox" id="similarity-hints-toggle" data-hint-key="similarityHints" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <label for="similarity-hints-toggle" class="switch-label" style="color: #2980b9;">Similarity Hints</label>
+                    </div>
+                    <div class="toggle-item">
+                        <label class="switch">
+                            <input type="checkbox" id="size-hints-toggle" data-hint-key="sizeHints" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <label for="size-hints-toggle" class="switch-label" style="color: #8e44ad;">Show GDP Size</label>
+                    </div>
+                    <div class="toggle-item sub-toggle disabled" id="size-after-3-row" data-size-after-3-row>
+                        <label class="switch">
+                            <input type="checkbox" id="size-after-3-toggle" data-hint-key="sizeAfter3" disabled>
+                            <span class="slider"></span>
+                        </label>
+                        <label for="size-after-3-toggle" class="switch-label" style="color: #d35400;">Reveal after 3 guesses</label>
+                    </div>
+                </div>
+            </div>
 
-                <div class="switch-row">
-                    <label class="switch">
-                        <input type="checkbox" id="unlimited-toggle">
-                        <span class="slider"></span>
-                    </label>
-                    <label for="unlimited-toggle" class="switch-label" style="color: #e67e22;">Unlimited Guesses</label>
+            <!-- Collapsible Game Pool Drawer -->
+            <div class="drawer-toggle-wrap">
+                <button type="button" id="pool-drawer-btn" class="customize-drawer-btn" onclick="togglePoolDrawer()">
+                    <span>Game Pool <span id="pool-drawer-summary" class="drawer-meta">(States)</span></span>
+                    <span id="pool-drawer-arrow">▾</span>
+                </button>
+                <div id="pool-drawer" class="collapsible-drawer">
+                    <h4>Select Game Pool</h4>
+                    <div class="mode-selector">
+                        <div class="mode-pill active" id="pool-state" onclick="selectPracticePool('state')">
+                            States
+                            <small>36 States/UTs</small>
+                        </div>
+                        <div class="mode-pill" id="pool-city" onclick="selectPracticePool('city')">
+                            Cities
+                            <small>Top 30 Cities</small>
+                        </div>
+                        <div class="mode-pill" id="pool-combined" onclick="selectPracticePool('combined')">
+                            Combined
+                            <small>States + Cities</small>
+                        </div>
+                    </div>
+
+                    <div id="pool-note"></div>
                 </div>
             </div>
         </div>
@@ -397,7 +540,7 @@
                     <button type="button" class="mini-toggle-btn" id="toggle-currency" onclick="toggleCurrency()" style="display: none;">$B ⇄ ₹ Cr</button>
                 </div>
 
-                <div class="lives">Lives: <span id="lives-count">❤️❤️❤️❤️❤️</span></div>
+                <div class="lives"><span id="game-stars-badge" class="game-stars-badge" title="Difficulty">★☆☆☆☆</span>Lives: <span id="lives-count">❤️❤️❤️❤️❤️</span></div>
             </div>
 
             <div id="legend"></div>
@@ -436,7 +579,7 @@
     <div class="modal-content">
         <h3 id="modal-title">Game Over</h3>
         <p id="modal-desc">What would you like to do?</p>
-        <button class="modal-btn btn-retry" id="modal-retry-btn">🔄 Try Again (Practice)</button>
+        <button class="modal-btn btn-retry" id="modal-retry-btn">🔄 Try Again (Unlimited)</button>
         <button class="modal-btn btn-view" id="modal-view-btn">👁️ View Solution</button>
         <button class="modal-btn btn-cancel" onclick="closeModal()">Cancel</button>
     </div>
@@ -471,8 +614,6 @@ const SECTION_MAPPING = [
 const USD_TO_INR_CR = 8500; // $1B = ₹8,500 Cr (₹85/USD)
 
 // --- DISPLAY PREFERENCES ---
-let showGdpValue = false; // Active view state
-let gameShowGdp = false;  // Default OFF for Daily/Practice/Review/Retry
 let explorerShowGdp = true; // Default ON for Explorer
 let currencyMode = 'USD'; // 'USD' ($B/$M) or 'INR' (₹ Lakh Cr / ₹ Cr)
 let selectedPracticePool = 'state'; // 'state' | 'city' | 'combined'
@@ -498,8 +639,22 @@ function getISTDateString() {
     return new Date().toLocaleString("en-CA", { timeZone: "Asia/Kolkata" }).split(',')[0];
 }
 
+function isGdpVisible() {
+    if (gameState.mode === 'explorer') return explorerShowGdp;
+    if (gameState.sizeHints !== false) return true;
+    if (gameState.isGameOver) return true;
+    if (gameState.sizeAfter3 && gameState.guesses.length >= 3) return true;
+    return false;
+}
+
 function formatTotalGdp(usdVal) {
-    if (!showGdpValue) return "Total GDP: Hidden";
+    if (!isGdpVisible()) {
+        if (gameState.mode !== 'explorer' && gameState.sizeAfter3 && !gameState.isGameOver) {
+            const remaining = Math.max(0, 3 - gameState.guesses.length);
+            return `Total GDP: Hidden (${remaining} ${remaining === 1 ? 'guess' : 'guesses'} left)`;
+        }
+        return "Total GDP: Hidden";
+    }
     const bVal = usdVal / 1e9;
     if (currencyMode === 'USD') {
         return `Total GDP: $${bVal >= 10 ? bVal.toFixed(1) : bVal.toFixed(2)} B`;
@@ -527,10 +682,15 @@ function formatLeafValue(usdVal) {
 function syncGdpControls() {
     const showBtn = document.getElementById('toggle-show-gdp');
     const currBtn = document.getElementById('toggle-currency');
+    const isExplorer = gameState.mode === 'explorer';
+    const gdpVis = isGdpVisible();
 
-    showBtn.classList.toggle('active', showGdpValue);
-    showBtn.textContent = showGdpValue ? "🙈 Hide GDP" : "👁️ Show GDP";
-    currBtn.style.display = showGdpValue ? "inline-block" : "none";
+    showBtn.style.display = isExplorer ? 'inline-block' : 'none';
+    if (isExplorer) {
+        showBtn.classList.toggle('active', explorerShowGdp);
+        showBtn.textContent = explorerShowGdp ? "🙈 Hide GDP" : "👁️ Show GDP";
+    }
+    currBtn.style.display = gdpVis ? "inline-block" : "none";
     currBtn.textContent = currencyMode === 'USD' ? "$B ⇄ ₹ Cr (USD)" : "$B ⇄ ₹ Cr (INR)";
 
     if (gameState.targetCountry && EXPORTS_DATA[gameState.targetCountry.id]) {
@@ -540,12 +700,8 @@ function syncGdpControls() {
 }
 
 function toggleShowGdp() {
-    showGdpValue = !showGdpValue;
-    if (gameState.mode === 'explorer') {
-        explorerShowGdp = showGdpValue;
-    } else {
-        gameShowGdp = showGdpValue;
-    }
+    if (gameState.mode !== 'explorer') return;
+    explorerShowGdp = !explorerShowGdp;
     syncGdpControls();
 }
 
@@ -625,6 +781,7 @@ function getPlayableIndices(pool) {
 
 const Storage = {
     KEY: 'statle_india_history_v2',
+    VISITED_KEY: 'gsdp_visited_v1',
     get() {
         const d = localStorage.getItem(this.KEY);
         return d ? JSON.parse(d) : { games: {}, practice: null };
@@ -653,8 +810,51 @@ const Storage = {
         const data = this.get();
         data.practice = null;
         this.save(data);
+    },
+    getHintSettings() {
+        const s = this.get().hintSettings || {};
+        return {
+            similarityHints: s.similarityHints !== false,
+            sizeHints: s.sizeHints !== false,
+            sizeAfter3: !!s.sizeAfter3
+        };
+    },
+    saveHintSettings(settings) {
+        const data = this.get();
+        data.hintSettings = {
+            similarityHints: settings.similarityHints !== false,
+            sizeHints: settings.sizeHints !== false,
+            sizeAfter3: !!settings.sizeAfter3
+        };
+        this.save(data);
     }
 };
+
+function computeDifficultyStars(opts = {}) {
+    const similarity = opts.similarityHints !== false;
+    const size = opts.sizeHints !== false;
+    const sizeAfter3 = !!opts.sizeAfter3;
+    let stars = 1;
+    if (!similarity) stars += 2;
+    if (!size) stars += (sizeAfter3 ? 1 : 2);
+    return Math.min(5, Math.max(1, stars));
+}
+
+function formatStars(stars) {
+    const s = Math.max(1, Math.min(5, Math.trunc(stars || 1)));
+    return '★'.repeat(s) + '☆'.repeat(5 - s);
+}
+
+function getHintSummaryText(opts = {}) {
+    const similarity = opts.similarityHints !== false;
+    const size = opts.sizeHints !== false;
+    const sizeAfter3 = !!opts.sizeAfter3;
+    const parts = [];
+    if (similarity) parts.push('Similarity');
+    if (size) parts.push('GDP Size');
+    else if (sizeAfter3) parts.push('GDP after 3 guesses');
+    return parts.length > 0 ? parts.join(' + ') : 'No hints at all';
+}
 
 function parseGeminiLinks(rawText) {
     const links = {};
@@ -683,7 +883,11 @@ let gameState = {
     returnTab: 'daily',
     pool: 'combined',
     guesses: [],
-    unlimited: false
+    unlimited: false,
+    similarityHints: true,
+    sizeHints: true,
+    sizeAfter3: false,
+    stars: 1
 };
 
 // --- INITIALIZATION ---
@@ -719,6 +923,9 @@ async function startApp() {
 
         buildDailyPool();
 
+        initHintSettingsUI();
+        updatePoolSummary();
+
         initTabs();
         updateDailyDashboard();
         updatePracticeButtons();
@@ -740,31 +947,128 @@ async function startApp() {
 
 startApp();
 
-// --- TAB & POOL LOGIC ---
+// --- TAB, HINT & POOL LOGIC ---
+let dailyCustomizeOpen = false;
+
 function initTabs() {
-    switchTab('daily');
+    let hasVisited = false;
+    let hasHistory = false;
+    try {
+        hasVisited = localStorage.getItem(Storage.VISITED_KEY) === '1';
+        hasHistory = !!localStorage.getItem(Storage.KEY);
+        localStorage.setItem(Storage.VISITED_KEY, '1');
+    } catch (_) {}
+    switchTab((!hasVisited && !hasHistory) ? 'unlimited' : 'daily');
 }
 
 function switchTab(tabName) {
+    const resolvedTab = tabName === 'practice' ? 'unlimited' : tabName;
     clearActiveLegend();
     hideTooltip();
 
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
 
-    document.getElementById(`tab-${tabName}`).classList.add('active');
-    const targetNavTab = document.querySelector(`.nav-tab[onclick="switchTab('${tabName}')"]`);
+    document.getElementById(`tab-${resolvedTab}`).classList.add('active');
+    const targetNavTab = document.querySelector(`.nav-tab[onclick="switchTab('${resolvedTab}')"]`);
     if (targetNavTab) targetNavTab.classList.add('active');
 
-    if (tabName === 'daily') updateDailyDashboard();
-    if (tabName === 'practice') updatePracticeButtons();
-    if (tabName === 'history') renderHistory();
+    if (resolvedTab === 'daily') updateDailyDashboard();
+    if (resolvedTab === 'unlimited') updatePracticeButtons();
+    if (resolvedTab === 'history') renderHistory();
+}
+
+function toggleDailyCustomize() {
+    dailyCustomizeOpen = !dailyCustomizeOpen;
+    const panel = document.getElementById('daily-customize-panel');
+    if (panel) panel.classList.toggle('open', dailyCustomizeOpen);
+    const btn = document.getElementById('daily-customize-btn');
+    if (btn) btn.textContent = dailyCustomizeOpen ? 'Customize ▴' : 'Customize ▾';
+}
+
+function togglePoolDrawer() {
+    const drawer = document.getElementById('pool-drawer');
+    const arrow = document.getElementById('pool-drawer-arrow');
+    const isOpen = drawer.classList.toggle('open');
+    arrow.textContent = isOpen ? '▴' : '▾';
+}
+
+function updatePoolSummary() {
+    const summaryEl = document.getElementById('pool-drawer-summary');
+    if (!summaryEl) return;
+    const labels = { state: 'States', city: 'Cities', combined: 'Combined' };
+    summaryEl.textContent = `(${labels[selectedPracticePool] || 'States'})`;
+}
+
+function getSelectedHintSettingsFromDOM() {
+    return {
+        similarityHints: document.getElementById('similarity-hints-toggle').checked,
+        sizeHints: document.getElementById('size-hints-toggle').checked,
+        sizeAfter3: document.getElementById('size-after-3-toggle').checked
+    };
+}
+
+function applyHintSettingsToDOM(settings) {
+    document.querySelectorAll('input[data-hint-key]').forEach(input => {
+        const key = input.getAttribute('data-hint-key');
+        if (key && key in settings) {
+            input.checked = !!settings[key];
+        }
+    });
+}
+
+function updateHintSettingsUI(save = true) {
+    const settings = getSelectedHintSettingsFromDOM();
+    applyHintSettingsToDOM(settings);
+
+    document.querySelectorAll('input[data-hint-key="sizeAfter3"]').forEach(t => {
+        t.disabled = settings.sizeHints;
+    });
+    document.querySelectorAll('[data-size-after-3-row]').forEach(r => {
+        r.classList.toggle('disabled', settings.sizeHints);
+    });
+
+    const stars = computeDifficultyStars(settings);
+    const starsStr = formatStars(stars);
+    const countStr = `(${stars}/5)`;
+    const summary = getHintSummaryText(settings);
+
+    document.querySelectorAll('[data-stars-display]').forEach(el => { el.textContent = starsStr; });
+    document.querySelectorAll('[data-stars-count]').forEach(el => { el.textContent = countStr; });
+    document.querySelectorAll('[data-stars-desc]').forEach(el => { el.textContent = summary; });
+
+    if (save) {
+        Storage.saveHintSettings(settings);
+        const dailyTab = document.getElementById('tab-daily');
+        if (dailyTab && dailyTab.classList.contains('active')) {
+            updateDailyDashboard();
+        }
+    }
+}
+
+function initHintSettingsUI() {
+    const saved = Storage.getHintSettings();
+    applyHintSettingsToDOM(saved);
+
+    document.querySelectorAll('input[data-hint-key]').forEach(input => {
+        input.addEventListener('change', (e) => {
+            const key = e.target.getAttribute('data-hint-key');
+            const val = e.target.checked;
+            document.querySelectorAll(`input[data-hint-key="${key}"]`).forEach(peer => {
+                peer.checked = val;
+            });
+            updateHintSettingsUI(true);
+        });
+    });
+
+    updateHintSettingsUI(false);
 }
 
 function selectPracticePool(pool) {
     selectedPracticePool = pool;
     document.querySelectorAll('.mode-pill').forEach(el => el.classList.remove('active'));
     document.getElementById(`pool-${pool}`).classList.add('active');
+    updatePoolSummary();
 
     const noteEl = document.getElementById('pool-note');
     if (pool === 'city') {
@@ -777,7 +1081,7 @@ function selectPracticePool(pool) {
         noteEl.style.display = "none";
     }
 
-    // If user switches pool, clear any incompatible in-progress practice game
+    // If user switches pool, clear any incompatible in-progress unlimited game
     const saved = Storage.getPractice();
     if (saved && saved.pool !== pool) {
         Storage.clearPractice();
@@ -848,12 +1152,19 @@ function updateDailyDashboard() {
     const gameData = Storage.getDaily(dateStr);
 
     const el = document.getElementById('slot-1');
+    const diffEl = document.getElementById('daily-diff-status');
     el.className = 'slot-card';
     el.onclick = null;
+    diffEl.textContent = '';
 
     if (gameData && (gameData.status === 'WON' || gameData.status === 'LOST')) {
         el.classList.add(gameData.status === 'WON' ? 'won' : 'lost');
         el.querySelector('.slot-label').textContent = gameData.status === 'WON' ? "Won" : "Lost";
+        const stars = Number.isFinite(gameData.stars) ? gameData.stars : computeDifficultyStars(gameData);
+        diffEl.innerHTML = `Completed at <span class="stars-display">${formatStars(stars)}</span>`;
+        dailyCustomizeOpen = false;
+        const panel = document.getElementById('daily-customize-panel');
+        if (panel) panel.classList.remove('open');
         if (gameData.status === 'WON') {
             el.onclick = () => startReviewGame(dateStr, 'daily');
         } else {
@@ -863,9 +1174,18 @@ function updateDailyDashboard() {
         el.classList.add('progress');
         el.querySelector('.slot-label').textContent = "Resume";
         el.onclick = () => startDailyGame();
+        const stars = Number.isFinite(gameData.stars) ? gameData.stars : computeDifficultyStars(gameData);
+        diffEl.innerHTML = `In Progress <span class="stars-display">${formatStars(stars)}</span> (Locked)`;
+        dailyCustomizeOpen = false;
+        const panel = document.getElementById('daily-customize-panel');
+        if (panel) panel.classList.remove('open');
     } else {
         el.querySelector('.slot-label').textContent = "Play";
         el.onclick = () => startDailyGame();
+        const settings = Storage.getHintSettings();
+        const stars = computeDifficultyStars(settings);
+        const arrow = dailyCustomizeOpen ? '▴' : '▾';
+        diffEl.innerHTML = `<span>Difficulty: <span class="stars-display">${formatStars(stars)}</span></span> <button type="button" id="daily-customize-btn" class="daily-diff-link" onclick="toggleDailyCustomize()">Customize ${arrow}</button>`;
     }
 }
 
@@ -920,15 +1240,21 @@ function startFreshPracticeGame() {
 function startPracticeGame() {
     const saved = Storage.getPractice();
     const unlimitedToggle = document.getElementById('unlimited-toggle').checked;
+    const hintSettings = getSelectedHintSettingsFromDOM();
 
     if (saved && saved.status === 'IN_PROGRESS' && saved.pool === selectedPracticePool) {
         const useUnlimited = saved.unlimited !== undefined ? saved.unlimited : unlimitedToggle;
+        const resumeHints = {
+            similarityHints: saved.similarityHints !== undefined ? saved.similarityHints : hintSettings.similarityHints,
+            sizeHints: saved.sizeHints !== undefined ? saved.sizeHints : hintSettings.sizeHints,
+            sizeAfter3: saved.sizeAfter3 !== undefined ? saved.sizeAfter3 : hintSettings.sizeAfter3
+        };
         const targetIdx = resolveEntityIndex(saved);
-        initGame('practice', targetIdx, saved.guesses, saved.lives, useUnlimited, saved.pool, 'practice');
+        initGame('unlimited', targetIdx, saved.guesses, saved.lives, useUnlimited, saved.pool, 'unlimited', resumeHints);
     } else {
         const validIndices = getPlayableIndices(selectedPracticePool);
         const targetIdx = validIndices[Math.floor(Math.random() * validIndices.length)];
-        initGame('practice', targetIdx, [], 5, unlimitedToggle, selectedPracticePool, 'practice');
+        initGame('unlimited', targetIdx, [], 5, unlimitedToggle, selectedPracticePool, 'unlimited', hintSettings);
     }
 }
 
@@ -946,10 +1272,16 @@ function startDailyGame() {
 
     if (saved && saved.status === 'IN_PROGRESS') {
         const targetIdx = resolveEntityIndex(saved, dateStr);
-        initGame('daily', targetIdx, saved.guesses, saved.lives, false, 'combined', 'daily');
+        const lockedHints = {
+            similarityHints: saved.similarityHints !== false,
+            sizeHints: saved.sizeHints !== false,
+            sizeAfter3: !!saved.sizeAfter3
+        };
+        initGame('daily', targetIdx, saved.guesses, saved.lives, false, 'combined', 'daily', lockedHints);
     } else {
         const targetIdx = getDailyPuzzleIndex(dateStr);
-        initGame('daily', targetIdx, [], 5, false, 'combined', 'daily');
+        const hintSettings = Storage.getHintSettings();
+        initGame('daily', targetIdx, [], 5, false, 'combined', 'daily', hintSettings);
     }
 }
 
@@ -963,22 +1295,42 @@ function startReviewGame(date, returnTab = 'history') {
         : (gameData.status === 'LOST'
             ? 0
             : Math.max(0, 5 - guesses.filter(idx => idx !== targetIdx).length));
-    initGame('review', targetIdx, guesses, savedLives, false, gameData.pool || 'combined', returnTab);
+    const reviewHints = {
+        similarityHints: gameData.similarityHints !== false,
+        sizeHints: gameData.sizeHints !== false,
+        sizeAfter3: !!gameData.sizeAfter3
+    };
+    initGame('review', targetIdx, guesses, savedLives, false, gameData.pool || 'combined', returnTab, reviewHints);
 }
 
 function startRetryGame(date, returnTab = 'history') {
     const gameData = Storage.getDaily(date);
     const targetIdx = resolveEntityIndex(gameData, date);
-    initGame('retry', targetIdx, [], 5, false, (gameData && gameData.pool) || 'combined', returnTab);
+    const hintSettings = Storage.getHintSettings();
+    initGame('retry', targetIdx, [], 5, false, (gameData && gameData.pool) || 'combined', returnTab, hintSettings);
 }
 
 // --- CORE GAME LOGIC ---
-function initGame(mode, targetIdx, historicalGuesses = [], savedLives = 5, unlimited = false, pool = 'combined', returnTab = null) {
+function initGame(mode, targetIdx, historicalGuesses = [], savedLives = 5, unlimited = false, pool = 'combined', returnTab = null, hintOptions = true) {
     const resolvedReturnTab = returnTab || (
         mode === 'daily' ? 'daily' :
         mode === 'explorer' ? 'explorer' :
-        (mode === 'review' || mode === 'retry') ? 'history' : 'practice'
+        (mode === 'review' || mode === 'retry') ? 'history' : 'unlimited'
     );
+
+    const normalizedHints = typeof hintOptions === 'object' && hintOptions !== null
+        ? {
+            similarityHints: hintOptions.similarityHints !== false,
+            sizeHints: hintOptions.sizeHints !== false,
+            sizeAfter3: !!hintOptions.sizeAfter3
+        }
+        : {
+            similarityHints: hintOptions !== false,
+            sizeHints: true,
+            sizeAfter3: false
+        };
+
+    const stars = computeDifficultyStars(normalizedHints);
 
     gameState = {
         mode: mode,
@@ -989,10 +1341,17 @@ function initGame(mode, targetIdx, historicalGuesses = [], savedLives = 5, unlim
         lives: savedLives,
         isGameOver: false,
         guesses: [],
-        unlimited: unlimited
+        unlimited: unlimited,
+        similarityHints: normalizedHints.similarityHints,
+        sizeHints: normalizedHints.sizeHints,
+        sizeAfter3: normalizedHints.sizeAfter3,
+        stars: stars
     };
 
-    showGdpValue = gameShowGdp;
+    const starsBadge = document.getElementById('game-stars-badge');
+    starsBadge.textContent = formatStars(stars);
+    starsBadge.style.display = 'inline-block';
+
     syncGdpControls();
 
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -1025,7 +1384,7 @@ function initGame(mode, targetIdx, historicalGuesses = [], savedLives = 5, unlim
     moreInfoBtn.style.display = 'none';
     moreInfoBtn.removeAttribute('href');
 
-    giveUpBtn.style.display = mode === 'practice' ? 'inline-block' : 'none';
+    giveUpBtn.style.display = (mode === 'unlimited' || mode === 'practice') ? 'inline-block' : 'none';
 
     if (mode === 'review') {
         input.disabled = true;
@@ -1041,6 +1400,7 @@ function initGame(mode, targetIdx, historicalGuesses = [], savedLives = 5, unlim
             gameState.guesses.push(idx);
             addGuessToUI(ENTITIES[idx], gameState.targetCountry);
         });
+        syncGdpControls();
     }
 
     if (mode === 'review') {
@@ -1068,7 +1428,7 @@ const VC_CHEATS = [
 
 let keyBuffer = "";
 document.addEventListener("keydown", (e) => {
-    if (gameState.mode !== 'practice' || gameState.isGameOver || !gameState.targetCountry) return;
+    if ((gameState.mode !== 'unlimited' && gameState.mode !== 'practice') || gameState.isGameOver || !gameState.targetCountry) return;
     if (e.key.length === 1) {
         keyBuffer += e.key.toLowerCase();
         if (keyBuffer.length > 35) keyBuffer = keyBuffer.slice(-35);
@@ -1233,6 +1593,8 @@ function handleGuess() {
     }
 
     if (!gameState.isGameOver) {
+        syncGdpControls();
+
         const stateToSave = {
             status: 'IN_PROGRESS',
             lives: gameState.lives,
@@ -1241,12 +1603,16 @@ function handleGuess() {
             targetId: gameState.targetCountry.id,
             targetName: gameState.targetCountry.name,
             unlimited: gameState.unlimited,
-            pool: gameState.pool
+            pool: gameState.pool,
+            similarityHints: gameState.similarityHints,
+            sizeHints: gameState.sizeHints,
+            sizeAfter3: gameState.sizeAfter3,
+            stars: gameState.stars
         };
 
         if (gameState.mode === 'daily') {
             Storage.saveDaily(getISTDateString(), stateToSave);
-        } else if (gameState.mode === 'practice') {
+        } else if (gameState.mode === 'unlimited' || gameState.mode === 'practice') {
             Storage.savePractice(stateToSave);
         }
     }
@@ -1257,23 +1623,29 @@ function addGuessToUI(guessEntity, targetEntity) {
     row.className = 'history-row';
 
     const isWinner = guessEntity.id === targetEntity.id;
-    const sim = calculateCosineSimilarity(guessEntity.id, targetEntity.id);
-    const color = getSimColor(sim);
+    const showSim = gameState.similarityHints !== false;
 
     if (isWinner) {
         row.style.backgroundColor = "#eafaf1";
         row.style.borderColor = "#27ae60";
     }
 
-    row.innerHTML = `
-        <span class="history-name">${guessEntity.name}</span>
-        <div class="dna-sim-wrap">
-            <div class="dna-bar-bg">
-                <div class="dna-bar-fill" style="width:${sim.toFixed(0)}%; background:${color};"></div>
+    if (!showSim) {
+        row.innerHTML = `<span class="history-name">${guessEntity.name}</span><span class="history-dir">${isWinner ? '✅' : '❌'}</span>`;
+    } else {
+        const sim = calculateCosineSimilarity(guessEntity.id, targetEntity.id);
+        const color = getSimColor(sim);
+
+        row.innerHTML = `
+            <span class="history-name">${guessEntity.name}</span>
+            <div class="dna-sim-wrap">
+                <div class="dna-bar-bg">
+                    <div class="dna-bar-fill" style="width:${sim.toFixed(0)}%; background:${color};"></div>
+                </div>
+                <span class="dna-pct" style="color:${color};">${isWinner ? "100% 🏆" : sim.toFixed(1) + "%"}</span>
             </div>
-            <span class="dna-pct" style="color:${color};">${isWinner ? "100% 🏆" : sim.toFixed(1) + "%"}</span>
-        </div>
-    `;
+        `;
+    }
     document.getElementById('guess-history').prepend(row);
 }
 
@@ -1282,17 +1654,23 @@ function endGame(win, isReview = false) {
     inputElement.disabled = true;
     document.getElementById('guess-btn').style.display = 'none';
     document.getElementById('give-up-btn').style.display = 'none';
+    syncGdpControls();
 
+    const starsStr = formatStars(gameState.stars);
     const msg = document.getElementById('message-area');
     const scopeHtml = gameState.targetCountry.scope
         ? `<span class="scope-note">Metro Scope: ${gameState.targetCountry.scope}</span>`
         : '';
 
     if (win) {
-        msg.innerHTML = (isReview ? `Correct Answer: ${gameState.targetCountry.name}` : `You Won! It was ${gameState.targetCountry.name}`) + scopeHtml;
+        msg.innerHTML = (isReview
+            ? `Correct Answer: ${gameState.targetCountry.name} <span class="stars-display">${starsStr}</span>`
+            : `You Won! It was ${gameState.targetCountry.name} <span class="stars-display">${starsStr}</span>`) + scopeHtml;
         msg.className = "win";
     } else {
-        msg.innerHTML = (isReview ? `Answer: ${gameState.targetCountry.name}` : `Game Over! It was ${gameState.targetCountry.name}`) + scopeHtml;
+        msg.innerHTML = (isReview
+            ? `Answer: ${gameState.targetCountry.name} <span class="stars-display">${starsStr}</span>`
+            : `Game Over! It was ${gameState.targetCountry.name} <span class="stars-display">${starsStr}</span>`) + scopeHtml;
         msg.className = "lose";
     }
 
@@ -1305,12 +1683,16 @@ function endGame(win, isReview = false) {
             targetId: gameState.targetCountry.id,
             targetName: gameState.targetCountry.name,
             unlimited: gameState.unlimited,
-            pool: gameState.pool
+            pool: gameState.pool,
+            similarityHints: gameState.similarityHints,
+            sizeHints: gameState.sizeHints,
+            sizeAfter3: gameState.sizeAfter3,
+            stars: gameState.stars
         };
 
         if (gameState.mode === 'daily') {
             Storage.saveDaily(getISTDateString(), finalState);
-        } else if (gameState.mode === 'practice') {
+        } else if (gameState.mode === 'unlimited' || gameState.mode === 'practice') {
             Storage.clearPractice();
         }
     }
@@ -1319,7 +1701,7 @@ function endGame(win, isReview = false) {
     ctrl.style.display = 'flex';
     const btn = document.getElementById('next-action-btn');
 
-    if (gameState.mode === 'practice') {
+    if (gameState.mode === 'unlimited' || gameState.mode === 'practice') {
         btn.textContent = "Play Another";
         btn.onclick = startPracticeGame;
     } else if (gameState.returnTab === 'daily') {
@@ -1363,13 +1745,15 @@ function renderHistory() {
 
         const tr = document.createElement('tr');
         const status = game.status === 'WON' ? '✅' : '❌';
+        const gameStars = Number.isFinite(game.stars) ? game.stars : computeDifficultyStars(game);
 
         const tdDate = document.createElement('td');
         tdDate.textContent = date;
 
         const tdStatus = document.createElement('td');
         tdStatus.style.textAlign = 'center';
-        tdStatus.textContent = status;
+        tdStatus.style.whiteSpace = 'nowrap';
+        tdStatus.innerHTML = `${status} <span class="stars-display">${formatStars(gameStars)}</span>`;
 
         const tdAnswer = document.createElement('td');
         if (game.status === 'WON') {
@@ -1842,7 +2226,7 @@ document.addEventListener('keydown', (e) => {
 function showTooltip(e, d, t, s, secPct) {
     const tt = document.getElementById('tooltip');
     const secPctHtml = secPct ? ` <span style="color:#ffd700">(${secPct})</span>` : '';
-    const valLine = showGdpValue
+    const valLine = isGdpVisible()
         ? `<div>${formatLeafValue(d.value)}</div>`
         : '';
     tt.innerHTML = `<div class="sub">${s}${secPctHtml}</div><strong>${d.name}</strong>${valLine}<div style="color:#ffd700">${((d.value / t) * 100).toFixed(2)}%</div>`;
@@ -1900,7 +2284,6 @@ function launchExplorerChart(entity) {
         guesses: []
     };
 
-    showGdpValue = explorerShowGdp;
     syncGdpControls();
 
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -1913,6 +2296,7 @@ function launchExplorerChart(entity) {
     moreInfoBtn.removeAttribute('href');
     document.getElementById('guess-history').innerHTML = '';
     document.getElementById('lives-count').textContent = "∞";
+    document.getElementById('game-stars-badge').style.display = 'none';
 
     const scopeHtml = entity.scope ? `<span class="scope-note">Metro Scope: ${entity.scope}</span>` : '';
     const msg = document.getElementById('message-area');
